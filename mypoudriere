@@ -7,15 +7,19 @@ set -eux
 #KERNCONF="${target_kernconf}" \
 
 SRC_MAKE() {
+  # TODO currently not working with this due to some bug in src tree,
+  # will be fixed shortly.
+  #
   time env MAKEOBJDIRPREFIX="${cache}/obj/${target_hostname}-host" \
-    make -C "${freebsd_src}" -j"${nproc}" \
+    make -C "${freebsd_src}" -j"${nproc}" -ss -de \
       __MAKE_CONF="${target_confdir}/${target_hostname}-common-make.conf" \
       SRCCONF="${target_confdir}/${target_hostname}-host-src.conf" \
       SRC_ENV_CONF="${target_confdir}/${target_hostname}-host-src-env.conf" \
       KERNCONF=GENERIC-NODEBUG \
       REPODIR="${repodir_prefix}-host" \
+      -DWITH_META_MODE \
       CROSS_COMPILER="llvm${src_llvm_version}" \
-      -DWITH_META_MODE -DWITHOUT_CROSS_COMPILER \
+      -DWITHOUT_CROSS_COMPILER \
       "$@"
 }
 
@@ -40,17 +44,6 @@ FreeBSD: {
 }
 EOF
 }
-
-pull_freebsd_ports() {
-    # TODO setup a downstream EMPT ports repo and rebase from upstream here
-    if test ! -d "${freebsd_ports}/.jj"; then
-        myjj clone_fork 'https://github.com/freebsd/freebsd-ports.git'
-        mkdir -p "${cache}/distfiles"
-        doas poudriere ports -c -p "${ports_tree}" -m null -M "${freebsd_ports}"
-    fi
-    (cd "${freebsd_ports}" && myjj sync_fork)
-}
-
 
 # Sets up the MFS world
 _mfs_pre() {
@@ -154,12 +147,16 @@ EOF
 }
 
 build_host_pkgbase() {
-  git -C "${freebsd_src}" pull
+  (cd "${freebsd_src}" && git pull upstream main)
   #grep '^[a-z]' "${target_confdir}/${target_kernconf}_LINT" \
   #  | sort -u > "${target_confdir}/${target_kernconf}"
   SRC_MAKE buildworld buildkernel update-packages
-  git -C "${drm_kmod}" pull
-  make -C "${drm_kmod}" -j"${nproc}" SYSDIR="${freebsd_src}/sys"
+
+  #git -C "${drm_kmod}" pull
+  #make -C "${drm_kmod}" -j"${nproc}" SYSDIR="${freebsd_src}/sys"
+  #git -C "${drm_kmod_firmware}" pull
+  # TODO change for amdgpu vs i915 vs xe
+  #make -C "${drm_kmod_firmware}" -j"${nproc}" SYSDIR="${freebsd_src}/sys" KMODS=amdgpukmsfw
 }
 
 # TODO find a cleaner way to do this
@@ -168,7 +165,7 @@ local_pkgbase_upgrade() {
   # NOTE needs to maintain root for the entirety of this command to avoid
   # obliterating the /etc/passwd file
   doas sh -c "
-env ABI=${target_abi} IGNORE_OSVERSION=yes pkg-static install -y -r siva-base -g '*'
+env ABI=${target_abi} IGNORE_OSVERSION=yes pkg-static upgrade -y
 if test -r /etc/master.passwd.pkgsave || test -r /etc/group.pkgsave; then
   cp /etc/ssh/sshd_config.pkgsave /etc/ssh/sshd_config || true
   cp /etc/master.passwd.pkgsave /etc/master.passwd || true
@@ -178,11 +175,12 @@ if test -r /etc/master.passwd.pkgsave || test -r /etc/group.pkgsave; then
   cp /etc/sysctl.conf.pkgsave /etc/sysctl.conf || true
 fi
 test -r /etc/sysctl.conf.pkgsave && cp /etc/sysctl.conf.pkgsave /etc/sysctl.conf
-"
+" || true
 
+  #doas make -C "${drm_kmod}"          install SYSDIR="${freebsd_src}/sys" KMODDIR=/boot/modules
+  #doas make -C "${drm_kmod_firmware}" install SYSDIR="${freebsd_src}/sys" KMODDIR=/boot/modules KMODS=amdgpukmsfw
   doas rm -f /boot/kernel/linker.hints
-  doas make -C "${drm_kmod}" install SYSDIR="${freebsd_src}/sys" KMODDIR=/boot/modules
-  reboot
+  #doas reboot
 }
 
 poudriere_options() {
@@ -307,9 +305,9 @@ target_arch="$(uname -p)"
 
 # TODO figure out if there's a better place to put this
 # this should work for now.
-freebsd_src="${HOME}/src/srcFBSDCOMMIT"
-freebsd_ports="${HOME}/src/freebsd-ports"
+freebsd_src="${HOME}/f/main"
 drm_kmod="${HOME}/src/drm-kmod"
+drm_kmod_firmware="${HOME}/src/drm-kmod-firmware"
 cache="${XDG_CACHE_HOME:-${HOME}/.cache}/mypoudriere"
 poudriere_d="/usr/local/etc/poudriere.d"
 
@@ -406,11 +404,7 @@ case "$1" in
     _mfs_post
     ;;
   hostconfig)
-    make -C "${freebsd_src}" \
-        __MAKE_CONF="${target_confdir}/${target_hostname}-common-make.conf" \
-        SRCCONF="${target_confdir}/${target_hostname}-host-src.conf" \
-        SRC_ENV_CONF="${target_confdir}/${target_hostname}-host-src-env.conf" \
-        showconfig
+    SRC_MAKE showconfig
     ;;
   jailconfig)
     make -C "${freebsd_src}" \

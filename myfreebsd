@@ -1,6 +1,24 @@
 #!/bin/sh
 
-set -eux
+set -eu
+
+##### XXX CURRENT WIP #####
+
+# -ss -de buildworld
+gcc_build() {
+  time env MAKEOBJDIRPREFIX="${_cache}/gcc_build" \
+    make -C "${src}" -j"${parallelism}" -ss -de -k \
+      __MAKE_CONF=/dev/null \
+      SRCCONF=/dev/null \
+      SRC_ENV_CONF=/dev/null \
+      CROSS_TOOLCHAIN="amd64-gcc$1" \
+      -DWITHOUT_CROSS_COMPILER \
+      -DWITHOUT_TOOLCHAIN \
+      KERNCONF=LINT \
+      buildkernel
+}
+
+##### XXX CURRENT WIP #####
 
 _usage() {
   cat >&2 <<EOF
@@ -10,8 +28,50 @@ usage:
   myfreebsd bkdev
   myfreebsd parci (parallel CI)
   myfreebsd cb (clean isolated build)
+  myfreebsd gcc (test build with gcc)
+  myfreebsd usb <dev> (USB aarch64 build)
 EOF
   exit 64 # EX_USAGE
+}
+
+usb_build() {
+  #if test $# -ne 1; then
+  #  >&2 echo "usage: myfreebsd usb /dev/<whatever>"
+  #  exit 64 # EX_USAGE
+  #fi
+  #outdev="$1"
+
+#CROSS_TOOLCHAIN=${toolchain} \
+#-DWITHOUT_CROSS_COMPILER \
+#-DWITHOUT_TOOLCHAIN \
+#
+  _USB_MAKE="\
+time env \
+  MAKEOBJDIRPREFIX=${_cache}/usb_build \
+  TARGET=arm64 TARGET_ARCH=aarch64 \
+  make -C ${src} -s -de \
+    __MAKE_CONF=/dev/null \
+    SRCCONF=/dev/null \
+    SRC_ENV_CONF=/dev/null \
+    KERNCONF=GENERIC \
+    -DWITH_CCACHE_BUILD \
+    ${clean} \
+"
+  ${_USB_MAKE} -j"${parallelism}" buildworld buildkernel
+
+  mdo mount /dev/gpt/usbroot /mnt
+  mdo ${_USB_MAKE} DESTDIR=/mnt installworld installkernel distribution
+  echo '/dev/gpt/usbroot / ufs rw 1 1' | mdo tee /mnt/etc/fstab
+  echo 'vfs.root.mountfrom="ufs:/dev/gpt/usbroot"' | mdo tee /mnt/boot/loader.conf
+  mdo cp /mnt/boot/loader.efi /tmp/loader.efi
+  mdo bsdinstall entropy /mnt
+  mdo umount /mnt
+
+  mdo mount -t msdosfs /dev/gpt/usbesp /mnt
+  mdo mkdir -p /mnt/EFI/BOOT
+  mdo cp /tmp/loader.efi /mnt/EFI/BOOT/BOOTAA64.EFI
+  mdo umount /mnt
+  >&2 echo "SIVA: all done, installed to USB!"
 }
 
 buildworld_dev() {
@@ -29,21 +89,17 @@ buildkernel_dev_single() {
   make -C "${src}" -j1 ${_make_args} KERNCONF=SIVAKERN buildkernel
 }
 
-clean_build() {
-  _objprefix="$(realpath $HOME)/.cache/myfreebsd/clean_build"
-  time env MAKEOBJDIRPREFIX="${_objprefix}" \
-    make -C "${src}" -j"${parallelism}" \
+test_build() {
+  env MAKEOBJDIRPREFIX="${_cache}/test_build" \
+    make -C "${src}" -j"${parallelism}" -s -de \
       __MAKE_CONF=/dev/null \
       SRCCONF=/dev/null \
       SRC_ENV_CONF=/dev/null \
-      CROSS_TOOLCHAIN=llvm19 \
-      -DWITHOUT_CROSS_COMPILER \
-      -DWITHOUT_TOOLCHAIN \
-      buildworld buildkernel
+      buildenvvars \
+      "$@"
 }
 
 _ci_parallel() {
-  _cache="$(realpath $HOME)/.cache/myfreebsd"
   _outdir="${_cache}/parci"
   _ci_img_root="/usr/obj${src}/${target}.${target_arch}/tests/ci/ci-buildimage"
   _num_vms="$(($(nproc)/2-1))"
@@ -67,6 +123,8 @@ _ci_parallel() {
     CIDISK=/dev/zvol/zroot/sivabhyve/freebsdciskel \
     VMSIZE="${_vmsize_m}m" \
     SWAPSIZE="${_swapsize_m}m" \
+    PKG_REPOS_DIR="${top}/repos" \
+    PKG_REPO_NAME="${target_arch}-ports" \
     ci-buildimage
 
   doas gpart recover /dev/zvol/zroot/sivabhyve/freebsdciskel
@@ -91,10 +149,13 @@ _ci_parallel() {
 realpath="$(realpath "$0")"
 top="$(dirname "${realpath}")"
 _make_args="__MAKE_CONF=${top}/dev/make.conf MAKECONF=${top}/dev/make.conf SRCCONF=${top}/dev/src.conf SRC_ENV_CONF=${top}/dev/src-env.conf"
+_cache="$(realpath $HOME)/.cache/myfreebsd"
 
-while getopts j:s:t: name
+while getopts cl:j:s:t: name
 do
   case "${name}" in
+    c) clean='-DWITH_CLEAN' ;;
+    l) toolchain="${OPTARG}" ;;
     j) parallelism="${OPTARG}" ;;
     s) src="${OPTARG}" ;;
     t) target_arch="${OPTARG}" ;;
@@ -107,14 +168,16 @@ do
 done
 shift $((OPTIND - 1))
 
+: "${clean:=-DWITHOUT_CLEAN}"
+: "${toolchain:=llvm21}"
 : "${parallelism:=$(nproc)}"
-: "${src:=$(realpath $HOME)/src/freebsd-src}"
+: "${src:=$(realpath $HOME)/f/main}"
 : "${target_arch:=$(uname -p)}"
 
 case "${target_arch}" in
-  amd64) target=amd64; kernconf=GENERIC ;;
+  amd64)   target=amd64; kernconf=GENERIC ;;
   aarch64) target=arm64; kernconf=GENERIC ;;
-  riscv64) target=riscv; kernconf=QEMU ;;
+  riscv64) target=riscv; kernconf=QEMU    ;;
   *)
     echo "Unknown TARGET_ARCH=${target_arch}" >&2
     exit 64 # EX_USAGE
@@ -128,8 +191,10 @@ case "${cmd}" in
   bwdev) buildworld_dev "$@" ;;
   bk) buildkernel_parallel ;;
   bkdev) buildkernel_dev_single ;;
-  cb) clean_build ;;
+  tb) test_build "$@" ;;
+  usb) usb_build "$@" ;;
   parci) _ci_parallel "$@" ;;
+  gcc) gcc_build "$@" ;;
   *)
       echo "ERROR: unrecognized command '${cmd}'" >&2
       _usage

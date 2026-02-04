@@ -1,20 +1,29 @@
 archivers/gtar
+benchmarks/iperf3
+audio/sox
 converters/dos2unix
 devel/ccache4
-devel/freebsd-git-devtools
+devel/freebsd-git-arc
+devel/freebsd-git-pr
 devel/gdb
 devel/git
+devel/git@lite
+devel/global
 devel/gmake
-devel/jenkins
+devel/hs-ShellCheck
 devel/jujutsu
-devel/nextest
+devel/lua-luacheck
+devel/opengrok
 devel/pkgconf
+devel/py-opengrok-tools
 devel/py-pytest
 devel/py-twisted
+devel/tokei
 devel/universal-ctags
 editors/kakoune
-emulators/qemu-user-static
+#emulators/qemu-user-static
 emulators/qemu@nox11
+emulators/rvvm-devel@nox11
 filesystems/exfat
 filesystems/ext2
 ftp/curl
@@ -25,19 +34,18 @@ lang/lua54
 lang/perl5.42
 lang/python
 lang/python3
-mail/aerc
-mail/isync
 mail/msmtp
-mail/py-offlineimap3
 net/cloud-init
 net/isc-dhcp44-server
 net/libslirp
 net/ndisc6
+net/pimd
 net/py-dpkt
 net/rsync
 net/scapy
 net/syncthing
 net/tcptestsuite
+net/wireguard-tools
 ports-mgmt/modules2tuple
 ports-mgmt/pkg
 ports-mgmt/portfmt
@@ -59,6 +67,7 @@ sysutils/coreutils
 sysutils/cpu-microcode
 sysutils/dmidecode
 sysutils/edk2@bhyve
+sysutils/entr
 sysutils/fd
 sysutils/firstboot-freebsd-update
 sysutils/firstboot-pkgs
@@ -71,37 +80,64 @@ sysutils/sg3_utils
 sysutils/smartmontools
 sysutils/tmux
 sysutils/tree
+sysutils/u-boot-qemu-arm
 sysutils/u-boot-qemu-arm64
 sysutils/u-boot-qemu-riscv64
 sysutils/xxd
 textproc/bat
+textproc/datamash
+textproc/difftastic
+textproc/fzf
 textproc/jq
+textproc/languagetool
 textproc/libxslt
 textproc/ripgrep
+
+# for freebsd-doc development
+textproc/docproj
 
 # TODO update this to reflect the current version of LLVM in the src tree.
 # This is used to build src with an already bootstrapped cross compiler toolchain
 # to avoid building it every time on src builds.
-devel/llvm19
+devel/llvm21
 
 # Wayland only
-accessibility/wlsunset
-audio/pipewire-spa-oss
-graphics/drm-latest-kmod
-graphics/gpu-firmware-amd-kmod@polaris10
-graphics/mesa-gallium-va
-graphics/vulkan-tools
-multimedia/libva-utils
-multimedia/webcamd
-multimedia/wireplumber
-security/keepassxc
-sysutils/radeontop
-textproc/fzf
-textproc/meld
-www/firefox
-x11-fonts/noto-emoji
-x11-wm/sway
+#accessibility/wlsunset
+#audio/pipewire-spa-oss
+#graphics/drm-latest-kmod
+#graphics/gpu-firmware-amd-kmod@polaris10
+#graphics/mesa-dri
+#graphics/vulkan-tools
+#multimedia/libva-utils
+#multimedia/webcamd
+#multimedia/wireplumber
+#security/keepassxc
+#sysutils/radeontop
+#textproc/meld
+#www/firefox
+#x11-fonts/noto-emoji
 x11/foot
-x11/mako
-x11/wl-clipboard
-x11/xdg-desktop-portal-wlr
+#x11/mako
+#x11/wl-clipboard
+#x11/xdg-desktop-portal-wlr
+
+# TODO tmp while messing around with jenkins CI locally
+devel/jenkins-lts
+devel/freebsd-gcc14@amd64
+devel/freebsd-gcc15@amd64
+#devel/freebsd-gcc16@amd64
+java/openjdk26@jre_headless
+ftp/pure-ftpd
+
+# TODO tmp for kyua
+devel/atf
+devel/lutok
+
+# TODO tmp for bricoler
+databases/py-sqlite3
+
+# TODO tmp for riscv64 qemu user repro
+devel/creduce
+
+# TODO laptop testing
+sysutils/hw-probe
