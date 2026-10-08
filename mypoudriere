@@ -180,6 +180,7 @@ test -r /etc/sysctl.conf.pkgsave && cp /etc/sysctl.conf.pkgsave /etc/sysctl.conf
   #doas make -C "${drm_kmod}"          install SYSDIR="${freebsd_src}/sys" KMODDIR=/boot/modules
   #doas make -C "${drm_kmod_firmware}" install SYSDIR="${freebsd_src}/sys" KMODDIR=/boot/modules KMODS=amdgpukmsfw
   doas rm -f /boot/kernel/linker.hints
+  doas poudriere jail -u -j c16
   #doas reboot
 }
 

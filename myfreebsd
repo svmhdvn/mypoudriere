@@ -4,21 +4,34 @@ set -eu
 
 ##### XXX CURRENT WIP #####
 
+release_memstick_build() {
+  time env MAKEOBJDIRPREFIX="${_cache}/release_memstick_build" \
+    make -C "${src}" -j"${parallelism}" -ss -de -k \
+      __MAKE_CONF=/dev/null \
+      SRCCONF=/dev/null \
+      SRC_ENV_CONF=/dev/null \
+      CROSS_TOOLCHAIN="${toolchain}" \
+      -DWITHOUT_CROSS_COMPILER \
+      -DWITHOUT_TOOLCHAIN \
+      buildworld buildkernel
+}
+
+
+##### XXX CURRENT WIP #####
+
 # -ss -de buildworld
 gcc_build() {
   time env MAKEOBJDIRPREFIX="${_cache}/gcc_build" \
-    make -C "${src}" -j"${parallelism}" -ss -de -k \
+    make -C "${src}" -j"${parallelism}" -ss -de \
       __MAKE_CONF=/dev/null \
       SRCCONF=/dev/null \
       SRC_ENV_CONF=/dev/null \
       CROSS_TOOLCHAIN="amd64-gcc$1" \
       -DWITHOUT_CROSS_COMPILER \
       -DWITHOUT_TOOLCHAIN \
-      KERNCONF=LINT \
+      KERNCONF=GENERIC \
       buildkernel
 }
-
-##### XXX CURRENT WIP #####
 
 _usage() {
   cat >&2 <<EOF
@@ -91,11 +104,14 @@ buildkernel_dev_single() {
 
 test_build() {
   env MAKEOBJDIRPREFIX="${_cache}/test_build" \
-    make -C "${src}" -j"${parallelism}" -s -de \
+    make -C "${src}" -j"${parallelism}" -ss -de -k \
       __MAKE_CONF=/dev/null \
       SRCCONF=/dev/null \
       SRC_ENV_CONF=/dev/null \
-      buildenvvars \
+      CROSS_TOOLCHAIN="${toolchain}" \
+      -DWITHOUT_CROSS_COMPILER \
+      -DWITHOUT_TOOLCHAIN \
+      buildworld buildkernel \
       "$@"
 }
 
@@ -194,6 +210,7 @@ case "${cmd}" in
   tb) test_build "$@" ;;
   usb) usb_build "$@" ;;
   parci) _ci_parallel "$@" ;;
+  releasememstick) release_memstick_build "$@" ;;
   gcc) gcc_build "$@" ;;
   *)
       echo "ERROR: unrecognized command '${cmd}'" >&2

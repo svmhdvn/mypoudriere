@@ -5,12 +5,12 @@ converters/dos2unix
 devel/ccache4
 devel/freebsd-git-arc
 devel/freebsd-git-pr
+devel/freebsd-git-mfc
 devel/gdb
 devel/git
 devel/git@lite
 devel/global
 devel/gmake
-devel/hs-ShellCheck
 devel/jujutsu
 devel/lua-luacheck
 devel/opengrok
@@ -20,6 +20,8 @@ devel/py-pytest
 devel/py-twisted
 devel/tokei
 devel/universal-ctags
+dns/nss_mdns
+dns/unbound
 editors/kakoune
 #emulators/qemu-user-static
 emulators/qemu@nox11
@@ -35,7 +37,9 @@ lang/perl5.42
 lang/python
 lang/python3
 mail/msmtp
+net/avahi-app
 net/cloud-init
+net/dhcpcd
 net/isc-dhcp44-server
 net/libslirp
 net/ndisc6
@@ -62,6 +66,7 @@ security/sudo
 security/vuxml
 shells/fish
 shells/ksh93
+shells/starship
 sysutils/azure-agent
 sysutils/coreutils
 sysutils/cpu-microcode
@@ -84,6 +89,7 @@ sysutils/u-boot-qemu-arm
 sysutils/u-boot-qemu-arm64
 sysutils/u-boot-qemu-riscv64
 sysutils/xxd
+sysutils/zoxide
 textproc/bat
 textproc/datamash
 textproc/difftastic
@@ -92,6 +98,7 @@ textproc/jq
 textproc/languagetool
 textproc/libxslt
 textproc/ripgrep
+textproc/tgrep
 
 # for freebsd-doc development
 textproc/docproj
@@ -116,7 +123,7 @@ devel/llvm21
 #textproc/meld
 #www/firefox
 #x11-fonts/noto-emoji
-x11/foot
+#x11/foot
 #x11/mako
 #x11/wl-clipboard
 #x11/xdg-desktop-portal-wlr
@@ -134,10 +141,14 @@ devel/atf
 devel/lutok
 
 # TODO tmp for bricoler
-databases/py-sqlite3
+#databases/py-sqlite3
+#sysutils/bricoler
 
 # TODO tmp for riscv64 qemu user repro
-devel/creduce
+#devel/creduce
 
 # TODO laptop testing
-sysutils/hw-probe
+#sysutils/hw-probe
+
+# TODO local forgejo instance testing
+#www/forgejo
