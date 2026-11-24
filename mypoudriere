@@ -7,9 +7,6 @@ set -eux
 #KERNCONF="${target_kernconf}" \
 
 SRC_MAKE() {
-  # TODO currently not working with this due to some bug in src tree,
-  # will be fixed shortly.
-  #
   time env MAKEOBJDIRPREFIX="${cache}/obj/${target_hostname}-host" \
     make -C "${freebsd_src}" -j"${nproc}" -ss -de \
       __MAKE_CONF="${target_confdir}/${target_hostname}-common-make.conf" \
@@ -17,8 +14,9 @@ SRC_MAKE() {
       SRC_ENV_CONF="${target_confdir}/${target_hostname}-host-src-env.conf" \
       KERNCONF=GENERIC-NODEBUG \
       REPODIR="${repodir_prefix}-host" \
-      -DWITH_META_MODE \
       CROSS_COMPILER="llvm${src_llvm_version}" \
+      -DWITH_META_MODE \
+      -DWITH_CCACHE_BUILD \
       -DWITHOUT_CROSS_COMPILER \
       "$@"
 }
@@ -150,7 +148,7 @@ build_host_pkgbase() {
   (cd "${freebsd_src}" && git pull upstream main)
   #grep '^[a-z]' "${target_confdir}/${target_kernconf}_LINT" \
   #  | sort -u > "${target_confdir}/${target_kernconf}"
-  SRC_MAKE buildworld buildkernel update-packages
+  SRC_MAKE buildworld buildkernel packages
 
   #git -C "${drm_kmod}" pull
   #make -C "${drm_kmod}" -j"${nproc}" SYSDIR="${freebsd_src}/sys"
@@ -430,25 +428,3 @@ case "$1" in
     exit 64 # EX_USAGE
     ;;
 esac
-
-# TODO THIS DOESN'T WORK ANYMORE, DO WE NEED IT?
-#build_jail_pkgbase() {
-#    git -C "${freebsd_src}" pull
-#
-#    # TODO file upstream bug to figure out the order of target dependencies
-#    # between 'buildworld' and the stage/create/sign targets
-#    # For now, use two make invocations
-#    make -C "${freebsd_src}" -j"${nproc}" \
-#        __MAKE_CONF="${target_confdir}/${target_hostname}-common-make.conf" \
-#        SRCCONF="${target_confdir}/${target_hostname}-jail-src.conf" \
-#        SRC_ENV_CONF="${target_confdir}/${target_hostname}-jail-src-env.conf" \
-#        buildworld
-#
-#    # TODO file upstream bug for PKG_VERSION issues
-#    make -C "${freebsd_src}" \
-#        __MAKE_CONF="${target_confdir}/${target_hostname}-common-make.conf" \
-#        SRCCONF="${target_confdir}/${target_hostname}-jail-src.conf" \
-#        SRC_ENV_CONF="${target_confdir}/${target_hostname}-jail-src-env.conf" \
-#        REPODIR="${repodir_prefix}-jail" \
-#        stage-packages-world create-packages-world real-update-packages
-#}

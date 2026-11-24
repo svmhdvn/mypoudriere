@@ -4,21 +4,6 @@ set -eu
 
 ##### XXX CURRENT WIP #####
 
-release_memstick_build() {
-  time env MAKEOBJDIRPREFIX="${_cache}/release_memstick_build" \
-    make -C "${src}" -j"${parallelism}" -ss -de -k \
-      __MAKE_CONF=/dev/null \
-      SRCCONF=/dev/null \
-      SRC_ENV_CONF=/dev/null \
-      CROSS_TOOLCHAIN="${toolchain}" \
-      -DWITHOUT_CROSS_COMPILER \
-      -DWITHOUT_TOOLCHAIN \
-      buildworld buildkernel
-}
-
-
-##### XXX CURRENT WIP #####
-
 # -ss -de buildworld
 gcc_build() {
   time env MAKEOBJDIRPREFIX="${_cache}/gcc_build" \
@@ -29,8 +14,36 @@ gcc_build() {
       CROSS_TOOLCHAIN="amd64-gcc$1" \
       -DWITHOUT_CROSS_COMPILER \
       -DWITHOUT_TOOLCHAIN \
-      KERNCONF=GENERIC \
-      buildkernel
+      KERNCONF=LINT \
+      buildworld buildkernel
+}
+
+##### XXX CURRENT WIP #####
+
+test_build() {
+  time env MAKEOBJDIRPREFIX="${_cache}/test_build" \
+    make -C "${src}" -j"${parallelism}" -ss -de \
+      __MAKE_CONF=/dev/null \
+      SRCCONF=/dev/null \
+      SRC_ENV_CONF=/dev/null \
+      CROSS_TOOLCHAIN="${toolchain}" \
+      -DWITHOUT_CROSS_COMPILER \
+      -DWITHOUT_TOOLCHAIN \
+      KERNCONF=LINT \
+      buildworld buildkernel \
+      "$@"
+}
+
+release_memstick_build() {
+  time env MAKEOBJDIRPREFIX="${_cache}/release_memstick_build" \
+    make -C "${src}" -j"${parallelism}" -ss -de -k \
+      __MAKE_CONF=/dev/null \
+      SRCCONF=/dev/null \
+      SRC_ENV_CONF=/dev/null \
+      CROSS_TOOLCHAIN="${toolchain}" \
+      -DWITHOUT_CROSS_COMPILER \
+      -DWITHOUT_TOOLCHAIN \
+      buildworld buildkernel
 }
 
 _usage() {
@@ -100,19 +113,6 @@ buildkernel_parallel() {
 
 buildkernel_dev_single() {
   make -C "${src}" -j1 ${_make_args} KERNCONF=SIVAKERN buildkernel
-}
-
-test_build() {
-  env MAKEOBJDIRPREFIX="${_cache}/test_build" \
-    make -C "${src}" -j"${parallelism}" -ss -de -k \
-      __MAKE_CONF=/dev/null \
-      SRCCONF=/dev/null \
-      SRC_ENV_CONF=/dev/null \
-      CROSS_TOOLCHAIN="${toolchain}" \
-      -DWITHOUT_CROSS_COMPILER \
-      -DWITHOUT_TOOLCHAIN \
-      buildworld buildkernel \
-      "$@"
 }
 
 _ci_parallel() {
@@ -187,7 +187,7 @@ shift $((OPTIND - 1))
 : "${clean:=-DWITHOUT_CLEAN}"
 : "${toolchain:=llvm21}"
 : "${parallelism:=$(nproc)}"
-: "${src:=$(realpath $HOME)/f/main}"
+: "${src:=$(realpath $HOME)/f/s}"
 : "${target_arch:=$(uname -p)}"
 
 case "${target_arch}" in
