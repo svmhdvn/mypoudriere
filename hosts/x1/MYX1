@@ -2674,15 +2674,15 @@ device		crypto		# core crypto support
 # Only install the cryptodev device if you are running tests, or know
 # specifically why you need it.  In most cases, it is not needed and
 # will make things slower.
-device		cryptodev	# /dev/crypto for access to h/w
+#device		cryptodev	# /dev/crypto for access to h/w
 
-device		rndtest		# FIPS 140-2 entropy tester
+#device		rndtest		# FIPS 140-2 entropy tester
 
-device		ccr		# Chelsio T6
+#device		ccr		# Chelsio T6
 
-device		safe		# SafeNet 1141
-options 	SAFE_DEBUG	# enable debugging support: hw.safe.debug
-options 	SAFE_RNDTEST	# enable rndtest support
+#device		safe		# SafeNet 1141
+#options 	SAFE_DEBUG	# enable debugging support: hw.safe.debug
+#options 	SAFE_RNDTEST	# enable rndtest support
 
 #####################################################################
 
@@ -2691,12 +2691,12 @@ options 	SAFE_RNDTEST	# enable rndtest support
 # Embedded system options:
 #
 # An embedded system might want to run something other than init.
-options 	INIT_PATH=/sbin/init:/rescue/init
+#options 	INIT_PATH=/sbin/init:/rescue/init
 
 # Debug options
-options 	BUS_DEBUG	# enable newbus debugging
-options 	SOCKBUF_DEBUG	# enable sockbuf last record/mb tail checking
-options 	IFMEDIA_DEBUG	# enable debugging in net/if_media.c
+#options 	BUS_DEBUG	# enable newbus debugging
+#options 	SOCKBUF_DEBUG	# enable sockbuf last record/mb tail checking
+#options 	IFMEDIA_DEBUG	# enable debugging in net/if_media.c
 
 #
 # Verbose SYSINIT
@@ -2706,56 +2706,56 @@ options 	IFMEDIA_DEBUG	# enable debugging in net/if_media.c
 # will print function names instead of addresses.  If defined with a value
 # of zero, the verbose code is compiled-in but disabled by default, and can
 # be enabled with the debug.verbose_sysinit=1 tunable.
-options 	VERBOSE_SYSINIT
+#options 	VERBOSE_SYSINIT
 
 #####################################################################
 # SYSV IPC KERNEL PARAMETERS
 #
 # Maximum number of System V semaphores that can be used on the system at
 # one time.
-options 	SEMMNI=11
+#options 	SEMMNI=11
 
 # Total number of semaphores system wide
-options 	SEMMNS=61
+#options 	SEMMNS=61
 
 # Total number of undo structures in system
-options 	SEMMNU=31
+#options 	SEMMNU=31
 
 # Maximum number of System V semaphores that can be used by a single process
 # at one time.
-options 	SEMMSL=61
+#options 	SEMMSL=61
 
 # Maximum number of operations that can be outstanding on a single System V
 # semaphore at one time.
-options 	SEMOPM=101
+#options 	SEMOPM=101
 
 # Maximum number of undo operations that can be outstanding on a single
 # System V semaphore at one time.
-options 	SEMUME=11
+#options 	SEMUME=11
 
 # Maximum number of shared memory pages system wide.
-options 	SHMALL=1025
+#options 	SHMALL=1025
 
 # Maximum size, in bytes, of a single System V shared memory region.
-options 	SHMMAX=(SHMMAXPGS*PAGE_SIZE+1)
-options 	SHMMAXPGS=1025
+#options 	SHMMAX=(SHMMAXPGS*PAGE_SIZE+1)
+#options 	SHMMAXPGS=1025
 
 # Minimum size, in bytes, of a single System V shared memory region.
-options 	SHMMIN=2
+#options 	SHMMIN=2
 
 # Maximum number of shared memory regions that can be used on the system
 # at one time.
-options 	SHMMNI=33
+#options 	SHMMNI=33
 
 # Maximum number of System V shared memory regions that can be attached to
 # a single process at one time.
-options 	SHMSEG=9
+#options 	SHMSEG=9
 
 # Set the amount of time (in seconds) the system will wait before
 # rebooting automatically when a kernel panic occurs.  If set to (-1),
 # the system will wait indefinitely until a key is pressed on the
 # console.
-options 	PANIC_REBOOT_WAIT_TIME=16
+#options 	PANIC_REBOOT_WAIT_TIME=16
 
 # Attempt to bypass the buffer cache and put data directly into the
 # userland buffer for read operation when O_DIRECT flag is set on the
@@ -2768,42 +2768,42 @@ options 	DIRECTIO
 # (among other things) used when bypassing the buffer cache due to
 # DIRECTIO kernel option enabled and O_DIRECT flag set on file.
 #
-options 	NSWBUF_MIN=120
+#options 	NSWBUF_MIN=120
 
 #####################################################################
 
 # More undocumented options for linting.
 # Note that documenting these is not considered an affront.
 
-options 	CAM_DEBUG_DELAY
+#options 	CAM_DEBUG_DELAY
 
-options 	DEBUG
+#options 	DEBUG
 
 # Kernel filelock debugging.
-options 	LOCKF_DEBUG
+#options 	LOCKF_DEBUG
 
 # System V compatible message queues
 # Please note that the values provided here are used to test kernel
 # building.  The defaults in the sources provide almost the same numbers.
 # MSGSSZ must be a power of 2 between 8 and 1024.
-options 	MSGMNB=2049	# Max number of chars in queue
-options 	MSGMNI=41	# Max number of message queue identifiers
-options 	MSGSEG=2049	# Max number of message segments
-options 	MSGSSZ=16	# Size of a message segment
-options 	MSGTQL=41	# Max number of messages in system
+#options 	MSGMNB=2049	# Max number of chars in queue
+#options 	MSGMNI=41	# Max number of message queue identifiers
+#options 	MSGSEG=2049	# Max number of message segments
+#options 	MSGSSZ=16	# Size of a message segment
+#options 	MSGTQL=41	# Max number of messages in system
 
-options 	NBUF=512	# Number of buffer headers
+#options 	NBUF=512	# Number of buffer headers
 
-options 	SC_DEBUG_LEVEL=5	# Syscons debug level
-options 	SC_RENDER_DEBUG	# syscons rendering debugging
+#options 	SC_DEBUG_LEVEL=5	# Syscons debug level
+#options 	SC_RENDER_DEBUG	# syscons rendering debugging
 
-options 	VFS_BIO_DEBUG	# VFS buffer I/O debugging
+#options 	VFS_BIO_DEBUG	# VFS buffer I/O debugging
 
-options 	KSTACK_MAX_PAGES=32 # Maximum pages to give the kernel stack
-options 	KSTACK_USAGE_PROF
+#options 	KSTACK_MAX_PAGES=32 # Maximum pages to give the kernel stack
+#options 	KSTACK_USAGE_PROF
 
 # Adaptec Array Controller driver options
-options 	AAC_DEBUG	# Debugging levels:
+#options 	AAC_DEBUG	# Debugging levels:
 				# 0 - quiet, only emit warnings
 				# 1 - noisy, emit major function
 				#     points and things done
@@ -2817,17 +2817,17 @@ options 	RACCT
 options 	RCTL
 
 # Yet more undocumented options for linting.
-options 	MAXFILES=999
+#options 	MAXFILES=999
 
 # Random number generator
 # Alternative algorithm.
-options 	RANDOM_FENESTRASX
+#options 	RANDOM_FENESTRASX
 # Allow the CSPRNG algorithm to be loaded as a module.
 #options 	RANDOM_LOADABLE
 # Select this to allow high-rate but potentially expensive
 # harvesting of Slab-Allocator entropy. In very high-rate
 # situations the value of doing this is dubious at best.
-options 	RANDOM_ENABLE_UMA	# slab allocator
+#options 	RANDOM_ENABLE_UMA	# slab allocator
 
 # Select this to allow high-rate but potentially expensive
 # harvesting of the m_next pointer in the mbuf. Note that
@@ -2847,14 +2847,14 @@ options 	RANDOM_ENABLE_UMA	# slab allocator
 # This option is present to maintain backwards compatibility
 # if desired, however it cannot be recommended for use in any
 # environment.
-options 	RANDOM_ENABLE_ETHER	# ether_input
+#options 	RANDOM_ENABLE_ETHER	# ether_input
 
 options 	RANDOM_ENABLE_KBD
 options 	RANDOM_ENABLE_MOUSE
 options 	RANDOM_ENABLE_TPM	# implies TPM_HARVEST
 
 # Module to enable execution of application via emulators like QEMU
-options         IMGACT_BINMISC
+#options         IMGACT_BINMISC
 
 # zlib I/O stream support
 # This enables support for compressed core dumps.
@@ -2866,40 +2866,40 @@ options 	GZIO
 options 	ZSTDIO
 
 # BHND(4) drivers
-options 	BHND_LOGLEVEL	# Logging threshold level
+#options 	BHND_LOGLEVEL	# Logging threshold level
 
 # evdev interface
 device		evdev		# input event device support
 options 	EVDEV_SUPPORT	# evdev support in legacy drivers
-options 	EVDEV_DEBUG	# enable event debug msgs
+#options 	EVDEV_DEBUG	# enable event debug msgs
 device		uinput		# install /dev/uinput cdev
-options 	UINPUT_DEBUG	# enable uinput debug msgs
+#options 	UINPUT_DEBUG	# enable uinput debug msgs
 
 # Encrypted kernel crash dumps.
-options 	EKCD
+#options 	EKCD
 
 # Serial Peripheral Interface (SPI) support.
 device		spibus		# Bus support.
-device		at45d		# DataFlash driver
-device		cqspi		#
-device		mx25l		# SPIFlash driver
-device		n25q		#
-device		spigen		# Generic access to SPI devices from userland.
+#device		at45d		# DataFlash driver
+#device		cqspi		#
+#device		mx25l		# SPIFlash driver
+#device		n25q		#
+#device		spigen		# Generic access to SPI devices from userland.
 # Enable legacy /dev/spigenN name aliases for /dev/spigenX.Y devices.
-options 	SPIGEN_LEGACY_CDEVNAME # legacy device names for spigen
+#options 	SPIGEN_LEGACY_CDEVNAME # legacy device names for spigen
 
 # Compression supports.
 device		zlib		# gzip/zlib compression/decompression library
 device		xz		# xz_embedded LZMA de-compression library
 
 # Kernel support for stats(3).
-options 	STATS
+#options 	STATS
 
 # File system monitoring
 device		filemon		# file monitoring for make(1) meta-mode
 
 # Options for the Intel QuickAssist (QAT) driver.
-options		QAT_DISABLE_SAFE_DC_MODE	# Disable QAT safe data compression mode (only for 4940 devices).
+#options		QAT_DISABLE_SAFE_DC_MODE	# Disable QAT safe data compression mode (only for 4940 devices).
 #
 
 # Common NOTES between i386 and amd64
@@ -2933,8 +2933,8 @@ options		QAT_DISABLE_SAFE_DC_MODE	# Disable QAT safe data compression mode (only
 
 # Debugging options.
 #
-options 	COUNT_XINVLTLB_HITS	# Counters for TLB events
-options 	COUNT_IPIS		# Per-CPU IPI interrupt counters
+#options 	COUNT_XINVLTLB_HITS	# Counters for TLB events
+#options 	COUNT_IPIS		# Per-CPU IPI interrupt counters
 
 
 #####################################################################
@@ -2943,7 +2943,7 @@ options 	COUNT_IPIS		# Per-CPU IPI interrupt counters
 # Implement system calls compatible with 4.3BSD and FreeBSD 1.x,
 # and 2.x a.out binaries. Not needed for ELF binaries, or newer
 # a.out binaries.
-options 	COMPAT_43
+#options 	COMPAT_43
 
 
 #####################################################################
@@ -2966,7 +2966,7 @@ options 	COMPAT_43
 # Not all device drivers support this mode of operation at the time of
 # this writing.  See polling(4) for more details.
 
-options 	DEVICE_POLLING
+#options 	DEVICE_POLLING
 
 # BPF_JITTER adds support for BPF just-in-time compiler.
 
@@ -2977,15 +2977,15 @@ options 	BPF_JITTER
 # CLOCK OPTIONS
 
 # Provide read/write access to the memory in the clock chip.
-device		nvram		# Access to rtc cmos via /dev/nvram
+#device		nvram		# Access to rtc cmos via /dev/nvram
 
 
 #####################################################################
 # MISCELLANEOUS DEVICES AND OPTIONS
 
-device		speaker		#Play IBM BASIC-style noises out your speaker
-envvar		hint.speaker.0.at="isa"
-envvar		hint.speaker.0.port="0x61"
+#device		speaker		#Play IBM BASIC-style noises out your speaker
+#envvar		hint.speaker.0.at="isa"
+#envvar		hint.speaker.0.port="0x61"
 
 
 #####################################################################
@@ -2996,7 +2996,7 @@ options 	IOMMU			# Enable IOMMU support
 #
 # ISA bus
 #
-device		isa
+#device		isa
 
 #
 # Options for `isa':
@@ -3020,17 +3020,17 @@ device		isa
 # The amount is in kilobytes, so for a machine with 128MB of RAM, it would
 # be 131072 (128 * 1024).
 
-options 	AUTO_EOI_1
+#options 	AUTO_EOI_1
 #options 	AUTO_EOI_2
 
-options 	MAXMEM=(128*1024)
+options 	MAXMEM=(8*1024*1024)
 
 #
 # AGP GART support
 device		agp
 
 # AGP debugging.
-options 	AGP_DEBUG
+#options 	AGP_DEBUG
 
 #
 # ACPI support using the Intel ACPI Component Architecture reference
@@ -3042,37 +3042,37 @@ options 	AGP_DEBUG
 # defined when it is built).
 
 device		acpi
-options 	ACPI_DEBUG
+#options 	ACPI_DEBUG
 
 # ACPI WMI Mapping driver
 device		acpi_wmi
 
 # ACPI Asus Extras (LCD backlight/brightness, video output, etc.)
-device		acpi_asus
+#device		acpi_asus
 
 # ACPI Fujitsu Extras (Buttons)
-device		acpi_fujitsu
+#device		acpi_fujitsu
 
 # ACPI extras driver for HP laptops
-device		acpi_hp
+#device		acpi_hp
 
 # ACPI extras driver for IBM laptops
 device		acpi_ibm
 
 # ACPI Panasonic Extras (LCD backlight/brightness, video output, etc.)
-device		acpi_panasonic
+#device		acpi_panasonic
 
 # ACPI SBL Firmware Update
 device		acpi_sbl_wmi
 
 # ACPI Sony extra (LCD brightness)
-device		acpi_sony
+#device		acpi_sony
 
 # ACPI System76 extra (Keyboard brightness, Keyboard color)
-device		acpi_system76
+#device		acpi_system76
 
 # ACPI Toshiba Extras (LCD backlight/brightness, video output, etc.)
-device		acpi_toshiba
+#device		acpi_toshiba
 
 # ACPI Video Extensions (LCD backlight/brightness, video output, etc.)
 device		acpi_video
@@ -3081,7 +3081,7 @@ device		acpi_video
 device		acpi_dock
 
 # ACPI ASOC ATK0110 ASUSTeK AI Booster (voltage, temperature and fan sensors)
-device		aibs
+#device		aibs
 
 
 #####################################################################
@@ -3093,42 +3093,42 @@ device		aibs
 
 # The syscons console driver (SCO color console compatible).
 device		sc
-envvar		hint.sc.0.at="isa"
-options 	MAXCONS=16		# number of virtual consoles
-options 	SC_ALT_MOUSE_IMAGE	# simplified mouse cursor in text mode
-options 	SC_DFLT_FONT		# compile font in
-makeoptions	SC_DFLT_FONT=cp850
-options 	SC_DFLT_TERM=\"sc\"	# default terminal emulator
-options 	SC_DISABLE_KDBKEY	# disable `debug' key
-options 	SC_DISABLE_REBOOT	# disable reboot key sequence
-options 	SC_HISTORY_SIZE=200	# number of history buffer lines
-options 	SC_MOUSE_CHAR=0x3	# char code for text mode mouse cursor
+#envvar		hint.sc.0.at="isa"
+#options 	MAXCONS=16		# number of virtual consoles
+#options 	SC_ALT_MOUSE_IMAGE	# simplified mouse cursor in text mode
+#options 	SC_DFLT_FONT		# compile font in
+#makeoptions	SC_DFLT_FONT=cp850
+#options 	SC_DFLT_TERM=\"sc\"	# default terminal emulator
+#options 	SC_DISABLE_KDBKEY	# disable `debug' key
+#options 	SC_DISABLE_REBOOT	# disable reboot key sequence
+#options 	SC_HISTORY_SIZE=200	# number of history buffer lines
+#options 	SC_MOUSE_CHAR=0x3	# char code for text mode mouse cursor
 options 	SC_PIXEL_MODE		# add support for the raster text mode
 
 # The following options will let you change the default colors of syscons.
-options 	SC_NORM_ATTR=(FG_GREEN|BG_BLACK)
-options 	SC_NORM_REV_ATTR=(FG_YELLOW|BG_GREEN)
-options 	SC_KERNEL_CONS_ATTR=(FG_RED|BG_BLACK)
-options 	SC_KERNEL_CONS_ATTRS=\"\x0c\x0d\x0e\x0f\x02\x09\x0a\x0b\"
-options 	SC_KERNEL_CONS_REV_ATTR=(FG_BLACK|BG_RED)
+#options 	SC_NORM_ATTR=(FG_GREEN|BG_BLACK)
+#options 	SC_NORM_REV_ATTR=(FG_YELLOW|BG_GREEN)
+#options 	SC_KERNEL_CONS_ATTR=(FG_RED|BG_BLACK)
+#options 	SC_KERNEL_CONS_ATTRS=\"\x0c\x0d\x0e\x0f\x02\x09\x0a\x0b\"
+#options 	SC_KERNEL_CONS_REV_ATTR=(FG_BLACK|BG_RED)
 
 # The following options will let you change the default behavior of
 # cut-n-paste feature
-options 	SC_CUT_SPACES2TABS	# convert leading spaces into tabs
-options 	SC_CUT_SEPCHARS=\"x09\"	# set of characters that delimit words
+#options 	SC_CUT_SPACES2TABS	# convert leading spaces into tabs
+#options 	SC_CUT_SEPCHARS=\"x09\"	# set of characters that delimit words
 					# (default is single space - \"x20\")
 
 # If you have a two button mouse, you may want to add the following option
 # to use the right button of the mouse to paste text.
-options 	SC_TWOBUTTON_MOUSE
+#options 	SC_TWOBUTTON_MOUSE
 
 # You can selectively disable features in syscons.
-options 	SC_NO_CUTPASTE
-options 	SC_NO_FONT_LOADING
-options 	SC_NO_HISTORY
-options 	SC_NO_MODE_CHANGE
-options 	SC_NO_SYSMOUSE
-options 	SC_NO_SUSPEND_VTYSWITCH
+#options 	SC_NO_CUTPASTE
+#options 	SC_NO_FONT_LOADING
+#options 	SC_NO_HISTORY
+#options 	SC_NO_MODE_CHANGE
+#options 	SC_NO_SYSMOUSE
+#options 	SC_NO_SUSPEND_VTYSWITCH
 #!options 	SC_NO_TERM_DUMB
 #!options 	SC_NO_TERM_SC
 #!options 	SC_NO_TERM_SCTEKEN
@@ -3138,26 +3138,26 @@ options 	SC_NO_SUSPEND_VTYSWITCH
 #	0x100	Probe for a keyboard device periodically if one is not present
 
 # Splash screen and screen saver support
-device		splash
+#device		splash
 
 # Various screen savers.
-device		blank_saver
-device		daemon_saver
-device		dragon_saver
-device		fade_saver
-device		fire_saver
-device		green_saver
-device		logo_saver
-device		rain_saver
-device		snake_saver
-device		star_saver
-device		warp_saver
+#device		blank_saver
+#device		daemon_saver
+#device		dragon_saver
+#device		fade_saver
+#device		fire_saver
+#device		green_saver
+#device		logo_saver
+#device		rain_saver
+#device		snake_saver
+#device		star_saver
+#device		warp_saver
 
 # To include support for VGA VESA video modes
 options 	VESA
 
 # Turn on extra debugging checks and output for VESA support.
-options 	VESA_DEBUG
+#options 	VESA_DEBUG
 
 device		dpms		# DPMS suspend & resume via VESA BIOS
 
@@ -3166,8 +3166,8 @@ options 	X86BIOS
 
 # PS/2 mouse
 device		psm
-envvar		hint.psm.0.at="atkbdc"
-envvar		hint.psm.0.irq="12"
+#envvar		hint.psm.0.at="atkbdc"
+#envvar		hint.psm.0.irq="12"
 
 # Options for psm:
 options 	PSM_HOOKRESUME		#hook the system resume event, useful
@@ -3176,17 +3176,17 @@ options 	PSM_RESETAFTERSUSPEND	#reset the device at the resume event
 
 # The keyboard controller; it controls the keyboard and the PS/2 mouse.
 device		atkbdc
-envvar		hint.atkbdc.0.at="isa"
-envvar		hint.atkbdc.0.port="0x060"
+#envvar		hint.atkbdc.0.at="isa"
+#envvar		hint.atkbdc.0.port="0x060"
 
 # The AT keyboard
 device		atkbd
-envvar		hint.atkbd.0.at="atkbdc"
-envvar		hint.atkbd.0.irq="1"
+#envvar		hint.atkbd.0.at="atkbdc"
+#envvar		hint.atkbd.0.irq="1"
 
 # Options for atkbd:
-options 	ATKBD_DFLT_KEYMAP	# specify the built-in keymap
-makeoptions	ATKBD_DFLT_KEYMAP=fr.dvorak
+#options 	ATKBD_DFLT_KEYMAP	# specify the built-in keymap
+#makeoptions	ATKBD_DFLT_KEYMAP=fr.dvorak
 
 # `flags' for atkbd:
 #       0x01    Force detection of keyboard, else we always assume a keyboard
@@ -3197,13 +3197,13 @@ makeoptions	ATKBD_DFLT_KEYMAP=fr.dvorak
 
 # Video card driver for VGA adapters.
 device		vga
-envvar		hint.vga.0.at="isa"
+#envvar		hint.vga.0.at="isa"
 
 # Options for vga:
 # Try the following option if the mouse pointer is not drawn correctly
 # or font does not seem to be loaded properly.  May cause flicker on
 # some systems.
-options 	VGA_ALT_SEQACCESS
+#options 	VGA_ALT_SEQACCESS
 
 # If you can dispense with some vga driver features, you may want to
 # use the following options to save some memory.
@@ -3211,20 +3211,20 @@ options 	VGA_ALT_SEQACCESS
 #options 	VGA_NO_MODE_CHANGE	# don't change video modes
 
 # Older video cards may require this option for proper operation.
-options 	VGA_SLOW_IOACCESS	# do byte-wide i/o's to TS and GDC regs
+#options 	VGA_SLOW_IOACCESS	# do byte-wide i/o's to TS and GDC regs
 
 # The following option probably won't work with the LCD displays.
-options 	VGA_WIDTH90		# support 90 column modes
+#options 	VGA_WIDTH90		# support 90 column modes
 
 # Debugging.
-options 	VGA_DEBUG
+#options 	VGA_DEBUG
 
 # vt(4) drivers.
 device		vt_vga		# VGA
 device		vt_vbefb	# VBE framebuffer
 
 # Linear framebuffer driver for S3 VESA 1.2 cards. Works on top of VESA.
-device		s3pci
+#device		s3pci
 
 #
 # RAID adapters
@@ -3234,69 +3234,69 @@ device		s3pci
 # Areca 11xx and 12xx series of SATA II RAID controllers.
 # CAM is required.
 #
-device		arcmsr		# Areca SATA II RAID
+#device		arcmsr		# Areca SATA II RAID
 
 #
 # Adaptec FSA RAID controllers, including integrated DELL controllers,
 # the Dell PERC 2/QC and the HP NetRAID-4M
-device		aac
-device		aacp	# SCSI Passthrough interface (optional, CAM required)
+#device		aac
+#device		aacp	# SCSI Passthrough interface (optional, CAM required)
 
 #
 # Highpoint RocketRAID 27xx.
-device		hpt27xx
+#device		hpt27xx
 
 #
 # Highpoint RocketRAID 182x.
-device		hptmv
+#device		hptmv
 
 #
 # Highpoint DC7280 and R750.
-device		hptnr
+#device		hptnr
 
 #
 # Highpoint RocketRAID.  Supports RR172x, RR222x, RR2240, RR232x, RR2340,
 # RR2210, RR174x, RR2522, RR231x, RR230x.
-device		hptrr
+#device		hptrr
 
 #
 # Highpoint RocketRaid 3xxx series SATA RAID
-device		hptiop
+#device		hptiop
 
 #
 # IBM (now Adaptec) ServeRAID controllers
-device		ips
+#device		ips
 
 #
 # Intel C600 (Patsburg) integrated SAS controller
-device		isci
-options 	ISCI_LOGGING	# enable debugging in isci HAL
+#device		isci
+#options 	ISCI_LOGGING	# enable debugging in isci HAL
 
 #
 # Intel Volume Management Device (VMD) support
-device		vmd
+#device		vmd
 
 #
 # PMC-Sierra SAS/SATA controller
-device		pmspcv
+#device		pmspcv
 
-device		ocs_fc			# Emulex FC adapters
-device		tws			# LSI 3ware 9750 SATA+SAS 6Gb/s RAID controller
+#device		ocs_fc			# Emulex FC adapters
+#device		tws			# LSI 3ware 9750 SATA+SAS 6Gb/s RAID controller
 
 #
 # Standard floppy disk controllers and floppy tapes, supports
 # the Y-E DATA External FDD (PC Card)
 #
-device		fdc
-envvar		hint.fdc.0.at="isa"
-envvar		hint.fdc.0.port="0x3F0"
-envvar		hint.fdc.0.irq="6"
-envvar		hint.fdc.0.drq="2"
+#device		fdc
+#envvar		hint.fdc.0.at="isa"
+#envvar		hint.fdc.0.port="0x3F0"
+#envvar		hint.fdc.0.irq="6"
+#envvar		hint.fdc.0.drq="2"
 #
 # FDC_DEBUG enables floppy debugging.  Since the debug output is huge, you
 # gotta turn it actually on by setting the variable fd_debug with DDB,
 # however.
-options 	FDC_DEBUG
+#options 	FDC_DEBUG
 #
 # Activate this line if you happen to have an Insight floppy tape.
 # Probing them proved to be dangerous for people with floppy disks only,
@@ -3304,10 +3304,10 @@ options 	FDC_DEBUG
 #hint.fdc.0.flags="1"
 
 # Specify floppy devices
-envvar		hint.fd.0.at="fdc0"
-envvar		hint.fd.0.drive="0"
-envvar		hint.fd.1.at="fdc0"
-envvar		hint.fd.1.drive="1"
+#envvar		hint.fd.0.at="fdc0"
+#envvar		hint.fd.0.drive="0"
+#envvar		hint.fd.1.at="fdc0"
+#envvar		hint.fd.1.drive="1"
 
 # The cpufreq(4) driver provides support for non-ACPI CPU frequency control
 device		cpufreq
@@ -3335,23 +3335,23 @@ device		cpufreq
 # wpi:	Intel 3945ABG Wireless LAN controller
 #	Requires the wpi firmware module
 
-device		aq		# Aquantia / Marvell AQC1xx
-device		bxe		# Broadcom NetXtreme II BCM5771X/BCM578XX 10GbE
-device		gve		# Google Virtual NIC (gVNIC)
-device		igc		# Intel I225 2.5G Ethernet
-device		ipw		# Intel 2100 wireless NICs.
-device		iwi		# Intel 2200BG/2225BG/2915ABG wireless NICs.
-device		iwm		# Intel IEEE 802.11ac wireless NICs.
-device		iwn		# Intel 4965/1000/5000/6000 wireless NICs.
+#device		aq		# Aquantia / Marvell AQC1xx
+#device		bxe		# Broadcom NetXtreme II BCM5771X/BCM578XX 10GbE
+#device		gve		# Google Virtual NIC (gVNIC)
+#device		igc		# Intel I225 2.5G Ethernet
+#device		ipw		# Intel 2100 wireless NICs.
+#device		iwi		# Intel 2200BG/2225BG/2915ABG wireless NICs.
+#device		iwm		# Intel IEEE 802.11ac wireless NICs.
+#device		iwn		# Intel 4965/1000/5000/6000 wireless NICs.
 device		iwx		# Intel IEEE 802.11ax wireless NICs.
-device  	mthca		# Mellanox HCA InfiniBand
-device  	mlx4		# Shared code module between IB and Ethernet
-device  	mlx4ib		# Mellanox ConnectX HCA InfiniBand
-device  	mlx4en		# Mellanox ConnectX HCA Ethernet
-device		nfe		# nVidia nForce MCP on-board Ethernet
-device		vge		# VIA VT612x gigabit Ethernet
-device		vmx		# VMware VMXNET3 Ethernet
-device		wpi		# Intel 3945ABG wireless NICs.
+#device  	mthca		# Mellanox HCA InfiniBand
+#device  	mlx4		# Shared code module between IB and Ethernet
+#device  	mlx4ib		# Mellanox ConnectX HCA InfiniBand
+#device  	mlx4en		# Mellanox ConnectX HCA Ethernet
+#device		nfe		# nVidia nForce MCP on-board Ethernet
+#device		vge		# VIA VT612x gigabit Ethernet
+#device		vmx		# VMware VMXNET3 Ethernet
+#device		wpi		# Intel 3945ABG wireless NICs.
 
 # IEEE 802.11 adapter firmware modules
 
@@ -3381,38 +3381,38 @@ device		wpi		# Intel 3945ABG wireless NICs.
 #   iwn6050fw:		Specific module for the 6050 only
 # wpifw:	Intel 3945ABG Wireless LAN Controller firmware
 
-device		iwifw
-device		iwibssfw
-device		iwiibssfw
-device		iwimonitorfw
-device		ipwfw
-device		ipwbssfw
-device		ipwibssfw
-device		ipwmonitorfw
-device		iwnfw
-device		iwn1000fw
-device		iwn105fw
-device		iwn135fw
-device		iwn2000fw
-device		iwn2030fw
-device		iwn4965fw
-device		iwn5000fw
-device		iwn5150fw
-device		iwn6000fw
-device		iwn6000g2afw
-device		iwn6000g2bfw
-device		iwn6050fw
-device		wpifw
+#device		iwifw
+#device		iwibssfw
+#device		iwiibssfw
+#device		iwimonitorfw
+#device		ipwfw
+#device		ipwbssfw
+#device		ipwibssfw
+#device		ipwmonitorfw
+#device		iwnfw
+#device		iwn1000fw
+#device		iwn105fw
+#device		iwn135fw
+#device		iwn2000fw
+#device		iwn2030fw
+#device		iwn4965fw
+#device		iwn5000fw
+#device		iwn5150fw
+#device		iwn6000fw
+#device		iwn6000g2afw
+#device		iwn6000g2bfw
+#device		iwn6050fw
+#device		wpifw
 
 #
 # Non-Transparent Bridge (NTB) drivers
 #
-device		if_ntb		# Virtual NTB network interface
-device		ntb_transport	# NTB packet transport driver
-device		ntb		# NTB hardware interface
-device		ntb_hw_amd	# AMD NTB hardware driver
-device		ntb_hw_intel	# Intel NTB hardware driver
-device		ntb_hw_plx	# PLX NTB hardware driver
+#device		if_ntb		# Virtual NTB network interface
+#device		ntb_transport	# NTB packet transport driver
+#device		ntb		# NTB hardware interface
+#device		ntb_hw_amd	# AMD NTB hardware driver
+#device		ntb_hw_intel	# Intel NTB hardware driver
+#device		ntb_hw_plx	# PLX NTB hardware driver
 
 #####################################################################
 
@@ -3426,22 +3426,22 @@ device		ntb_hw_plx	# PLX NTB hardware driver
 device		ipmi
 device		smbios
 device		tpm
-device		padlock_rng	# VIA Padlock RNG
+#device		padlock_rng	# VIA Padlock RNG
 device		rdrand_rng	# Intel Bull Mountain RNG
 device		aesni		# AES-NI OpenCrypto module
 device		ossl		# OpenSSL OpenCrypto module
 
 # Linux KVM paravirtualization support
-device		kvm_clock	# KVM paravirtual clock driver
+#device		kvm_clock	# KVM paravirtual clock driver
 
 # Microsoft Hyper-V enhancement support
-device 		hyperv		# HyperV drivers
-device		hvhid		# HyperV HID device
+#device 		hyperv		# HyperV drivers
+#device		hvhid		# HyperV HID device
 
 # VMware hypervisor support
-device		pvscsi		# Paravirtual SCSI driver
-device		vmci		# Virtual Machine Communication Interface (VMCI)
-device		vmware_guestrpc	# GuestRPC interface
+#device		pvscsi		# Paravirtual SCSI driver
+#device		vmci		# Virtual Machine Communication Interface (VMCI)
+#device		vmware_guestrpc	# GuestRPC interface
 
 #
 # Laptop/Notebook options:
@@ -3457,19 +3457,19 @@ device backlight
 #		Sandybridge-Xeon, Ivybridge-Xeon, Haswell-Xeon, Broadwell-Xeon
 #
 
-device		imcsmb
+#device		imcsmb
 
 #
 # HID-over-I2C support
 #
 device		iichid		# HID-over-I2C support
-options 	IICHID_DEBUG	# Enable HID-over-I2C debug messages
-options 	IICHID_SAMPLING	# Workaround missing GPIO INTR support
+#options 	IICHID_DEBUG	# Enable HID-over-I2C debug messages
+#options 	IICHID_SAMPLING	# Workaround missing GPIO INTR support
 
 #
 # AMD System Management Network (SMN)
 #
-device		amdsmn
+#device		amdsmn
 
 #
 # Hardware watchdog timers:
@@ -3481,10 +3481,10 @@ device		amdsmn
 # itwd: ITE Super I/O watchdog timer
 #
 device		ichwd
-device		amdsbwd
-device		viawd
-device		wbwd
-device		itwd
+#device		amdsbwd
+#device		viawd
+#device		wbwd
+#device		itwd
 
 #
 # Temperature sensors:
@@ -3493,7 +3493,7 @@ device		itwd
 # amdtemp: on-die sensor on AMD K8/K10/K11 CPUs
 #
 device		coretemp
-device		amdtemp
+#device		amdtemp
 
 #
 # CPU control pseudo-device. Provides access to MSRs, CPUID info and
@@ -3504,25 +3504,25 @@ device		cpuctl
 #
 # SuperIO driver.
 #
-device		superio
+#device		superio
 
 #####################################################################
 
 # More undocumented options for linting.
 # Note that documenting these are not considered an affront.
 
-options 	KBDIO_DEBUG=2
-options 	KBD_MAXRETRY=4
-options 	KBD_MAXWAIT=6
-options 	KBD_RESETDELAY=201
+#options 	KBDIO_DEBUG=2
+#options 	KBD_MAXRETRY=4
+#options 	KBD_MAXWAIT=6
+#options 	KBD_RESETDELAY=201
 
-options 	PSM_DEBUG=1
+#options 	PSM_DEBUG=1
 
-options 	TIMER_FREQ=((14318182+6)/12)
+#options 	TIMER_FREQ=((14318182+6)/12)
 
-options 	VM_KMEM_SIZE
-options 	VM_KMEM_SIZE_MAX
-options 	VM_KMEM_SIZE_SCALE
+#options 	VM_KMEM_SIZE
+#options 	VM_KMEM_SIZE_MAX
+#options 	VM_KMEM_SIZE_SCALE
 #
 # NOTES -- Lines that can be cut/pasted into kernel and hints configs.
 #
@@ -3534,16 +3534,16 @@ options 	VM_KMEM_SIZE_SCALE
 
 # GCOV (code coverage) support
 
-options 	LINDEBUGFS
-options 	GCOV
+#options 	LINDEBUGFS
+#options 	GCOV
 
 
 #####################################################################
 # SMP OPTIONS:
 
 # Optional:
-device		atpic			# Optional legacy pic support
-device		mptable			# Optional MPSPEC mptable support
+#device		atpic			# Optional legacy pic support
+#device		mptable			# Optional MPSPEC mptable support
 
 
 #####################################################################
@@ -3580,31 +3580,31 @@ device		vt_efifb	# EFI framebuffer
 
 # Thunderbolt (USB 4.0) support
 device		thunderbolt
-options		THUNDERBOLT_DEBUG
+#options		THUNDERBOLT_DEBUG
 
 #
 # Framework for Google accelerator ASICs; see gasket(4).
 #
-device		gasket
+#device		gasket
 
 #
 # Google Apex Edge TPU, as found on Coral PCIe and M.2 modules.  Requires
 # the gasket framework above.
 #
-device		apex
+#device		apex
 
 #
 # Microsemi smartpqi controllers.
 # These controllers have a SCSI-like interface, and require the
 # CAM infrastructure.
 #
-device		smartpqi
+#device		smartpqi
 
 # Broadcom MPT Fusion, version 4, is 64-bit only
-device		mpi3mr			# LSI-Logic MPT-Fusion 4
+#device		mpi3mr			# LSI-Logic MPT-Fusion 4
 
 # Universal Flash Storage Host Controller Interface support
-device 		ufshci			# UFS host controller
+#device 		ufshci			# UFS host controller
 
 #
 # Network interfaces:
@@ -3622,17 +3622,17 @@ device 		ufshci			# UFS host controller
 # qlnxe: Cavium QLogic 41000/45000 series 10/25/40/100 Gigabit Ethernet & CNA Adapter
 # sfxge: Solarflare SFC9000 family 10Gb Ethernet adapters
 
-device		axp		# AMD EPYC integrated NIC
-device		ixl		# Intel 700 Series Physical Function
-device		iavf		# Intel Adaptive Virtual Function
-device		ice		# Intel 800 Series Physical Function
-device		ice_ddp		# Intel 800 Series DDP Package
-device		irdma		# Intel 800 Series RDMA driver
-device		qlxgb		# QLogic 3200/8200 Ethernet
-device		qlxgbe		# QLogic 8300 Ethernet
-device		qlxge		# QLogic 8100 Ethernet
-device		qlnxe		# QLogic 41000/45000 Ethernet
-device		sfxge		# Solarflare SFC9000 10Gb Ethernet
+#device		axp		# AMD EPYC integrated NIC
+#device		ixl		# Intel 700 Series Physical Function
+#device		iavf		# Intel Adaptive Virtual Function
+#device		ice		# Intel 800 Series Physical Function
+#device		ice_ddp		# Intel 800 Series DDP Package
+#device		irdma		# Intel 800 Series RDMA driver
+#device		qlxgb		# QLogic 3200/8200 Ethernet
+#device		qlxgbe		# QLogic 8300 Ethernet
+#device		qlxge		# QLogic 8100 Ethernet
+#device		qlnxe		# QLogic 41000/45000 Ethernet
+#device		sfxge		# Solarflare SFC9000 10Gb Ethernet
 
 #####################################################################
 
@@ -3643,7 +3643,7 @@ device		sfxge		# Solarflare SFC9000 10Gb Ethernet
 device		ioat		# Intel I/OAT DMA engine
 
 # Intel ME Host Firmware Status (HFSTS) debug probe
-device		hfsts
+#device		hfsts
 
 # EFI Runtime Services support
 options 	EFIRT
@@ -3655,29 +3655,29 @@ device		efidev
 device		efirtc
 
 # Apple System Management Controller (SMC)
-device		asmc
-options		ASMC_DEBUG	# Enable asmc(4)-specific debug logic.
+#device		asmc
+#options		ASMC_DEBUG	# Enable asmc(4)-specific debug logic.
 
 #
 # Intel QuickAssist driver with OpenCrypto support
 #
 # Only for legacy Atom C2XXX chipsets.
-device		qat_c2xxx
+#device		qat_c2xxx
 
 # Xen HVM Guest Optimizations
-options 	XENHVM		# Xen HVM kernel infrastructure
-device		xenefi		# Xen EFI timer device
-device 		xenpci		# Xen HVM Hypervisor services driver
-device		xentimer	# Xen x86 PV timer device
+#options 	XENHVM		# Xen HVM kernel infrastructure
+#device		xenefi		# Xen EFI timer device
+#device 		xenpci		# Xen HVM Hypervisor services driver
+#device		xentimer	# Xen x86 PV timer device
 
 #####################################################################
 # ABI Emulation
 
 # Enable 32-bit runtime support for FreeBSD/i386 binaries.
-options 	COMPAT_FREEBSD32
+#options 	COMPAT_FREEBSD32
 
 # Enable (32-bit) a.out binary support
-options 	COMPAT_AOUT
+#options 	COMPAT_AOUT
 
 #####################################################################
 # ZFS support
@@ -3694,16 +3694,16 @@ options 	ZFS
 # modules or other data loaded with the kernel by the loader.  Each
 # page table page maps 2MB.
 #
-options 	NKPT=31
+#options 	NKPT=31
 
 # KSTACK_PAGES is the number of memory pages to assign to the kernel
 # stack of each thread.
 
-options 	KSTACK_PAGES=5
+#options 	KSTACK_PAGES=5
 
 # Enable detailed accounting by the PV entry allocator.
 
-options 	PV_STATS
+#options 	PV_STATS
 
 #####################################################################
 # Kernel sanitizers
