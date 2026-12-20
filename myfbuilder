@@ -23,15 +23,9 @@ to_kernconf() {
 
 build_host_pkgbase() {
   git -C "${freebsd_src}" pull upstream main
-  #grep '^[a-z]' "${target_confdir}/${target_kernconf}_LINT" \
-  #  | sort -u > "${target_confdir}/${target_kernconf}"
+  grep '^[a-z]' "${target_confdir}/${target_kernconf}_LINT" \
+    | sort -u > "${target_confdir}/${target_kernconf}"
   SRC_MAKE buildworld buildkernel packages
-
-  #git -C "${drm_kmod}" pull
-  #make -C "${drm_kmod}" -j"${nproc}" SYSDIR="${freebsd_src}/sys"
-  #git -C "${drm_kmod_firmware}" pull
-  # TODO change for amdgpu vs i915 vs xe
-  #make -C "${drm_kmod_firmware}" -j"${nproc}" SYSDIR="${freebsd_src}/sys" KMODS=amdgpukmsfw
 }
 
 _hostname="$(hostname)"
@@ -42,7 +36,7 @@ do
     h) target_hostname="${OPTARG}" ;;
     ?)
       echo "Usage: $0: [-h host] command" >&2
-      exit 64 # EX_USAGE
+      exit 1
       ;;
     *) ;;
   esac
@@ -58,38 +52,16 @@ target_arch="$(uname -p)"
 # this should work for now.
 freebsd_src="${HOME}/f/main"
 cache="${XDG_CACHE_HOME:-${HOME}/.cache}/myfbuilder"
-poudriere_d="/usr/local/etc/poudriere.d"
 
-# TODO switch back to custom kernels when it becomes worth it
-#target_kernconf="$(echo "${target_hostname}" | to_kernconf)"
-target_kernconf="GENERIC-NODEBUG"
-
-# TODO change to a more descriptive name, like "empt_ports" or something
-ports_tree=default
 target_confdir="${top}/hosts/${target_hostname}"
+target_kernconf="$(echo "${target_hostname}" | to_kernconf)"
 
-# NOTE support other architectures when the need arises
 freebsd_version="$(sh ${freebsd_src}/sys/conf/newvers.sh -V REVISION | grep -o '[1-9][0-9]*')"
 target_abi="FreeBSD:${freebsd_version%%.*}:${target_arch}"
-
-# TODO pkg-static is unfortunately built as part of ports-mgmt/pkg. This means
-# that the builder jail's base system libraries get statically linked into
-# the binary. The builder jail uses a different CPUTYPE than the target, so we
-# run into SIGILL illegal instruction crashes. We need to figure this out
-# properly.
-#ports_builder="pb"
-ports_builder="b${freebsd_version}"
 
 repodir_prefix="${cache}/pkgbase_repos/${target_hostname}"
 host_pkgbase_repo="${repodir_prefix}-host/${target_abi}/latest"
 jail_pkgbase_repo="${repodir_prefix}-jail/${target_abi}/latest"
-ports_repo="/usr/local/poudriere/data/packages/${ports_builder}-${ports_tree}-${target_hostname}"
-
-poudriere_portoptions="${poudriere_d}/${ports_builder}-${ports_tree}-${target_hostname}-options"
-my_portoptions="${target_confdir}/portoptions"
-
-tarballs="${cache}/tarballs"
-ports_pkglist="${top}/hosts/${target_hostname}/pkglist.txt"
 
 # NOTE this is really a cleaner way of doing it, but the grep works even without a TOOLCHAIN.
 src_llvm_version="$(make -C "${freebsd_src}" -f lib/clang/libllvm/Makefile -V SHLIB_MAJOR)"
