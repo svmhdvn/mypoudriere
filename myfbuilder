@@ -21,6 +21,17 @@ to_kernconf() {
     awk '{printf("MY%s\n", toupper($1))}'
 }
 
+confdiff() {
+  if [ "$#" -lt 3 ]; then
+    >&2 echo "myfbuilder: usage: confdiff <oldrev> <newrev> <pathspec>..."; exit 1
+  fi
+
+  oldrev="$1"
+  newrev="$2"
+  shift 2
+  git -C "${freebsd_src}" diff "${oldrev}" "${newrev}" -- "$@"
+}
+
 build_host_pkgbase() {
   git -C "${freebsd_src}" pull upstream main
   grep '^[a-z]' "${target_confdir}/${target_kernconf}_LINT" \
@@ -46,6 +57,7 @@ shift $((OPTIND - 1))
 realpath="$(realpath "$0")"
 top="$(dirname "${realpath}")"
 nproc="$(nproc)"
+target="$(uname -m)"
 target_arch="$(uname -p)"
 
 # TODO figure out if there's a better place to put this
@@ -75,25 +87,41 @@ cmd="$1"
 case "${cmd}" in
   host_pkgbase)
     build_host_pkgbase
-    #mkdir -p "${tarballs}"
-    #tar -C "${host_pkgbase_repo}" -cvf "${tarballs}/${target_hostname}-host-pkgbase.tar.zst" --zstd --strip-components 1 .
     ;;
-  showsrcconf)
-    if [ -n "${2:-}" ]; then
-      # rev given, show TODO
-    else
-      # no rev given, just show the current config
-      SRC_MAKE showconfig
-    fi
-    ;;
-  diffsrcconf)
-    git cat-file -p main-stabweek-2026-Dec:tools/build/options | awk '$4 ~ /[A-Z0-9_]/ { print $4 }' | sed 's/^WITH[^_]*//g' | sort -u
-    ;;
-  diffkernconf)
+  srcconfshow)
     SRC_MAKE showconfig
+    ;;
+  srcconfdiff) confdiff "$2" "$3" tools/build/options ;;
+  kernconfdiff) confdiff "$2" "$3" "sys/${target}/conf" ;;
+  linttrimdiff) confdiff "$2" "$3" sys/conf/NOTES sys/x86/conf/NOTES sys/amd64/conf/NOTES ;;
+  stabweekdiff)
+    confdiff "main-stabweek-$2" "main-stabweek-$3" \
+      tools/build/options \
+      "sys/${target}/conf" \
+      sys/conf/NOTES \
+      sys/x86/conf/NOTES \
+      "sys/${target}/conf/NOTES" \
+      sys/conf/options \
+      "sys/conf/options.${target}"
+    ;;
+  linttrimmerge)
+    # fully comment out the LINT
+    sed 's/^\([ \t]*[a-z]\)/#\1/' sys/conf/NOTES sys/x86/conf/NOTES sys/amd64/conf/NOTES \
+      > "${target_confdir}/${target_kernconf}_LINT"
+
+    # merge our manually trimmed config with the newest LINT by
+    # uncommenting the specific lines that appear in our trimmed
+    # config. NOTE the usage of `grep -n` (for line numbers) and
+    # `grep -f` (to compare against our trimmed config)
+    sed 's/^#\([a-z]\)/\1/' sys/conf/NOTES sys/x86/conf/NOTES sys/amd64/conf/NOTES | \
+      grep -xFnf "${target_confdir}/${target_kernconf}" | \
+      cut -d: -f1 | \
+      sed 's,$,s/^#//,' \
+      > /tmp/myfbuilder-linttrimmerge-sedcmds
+    sed -f /tmp/myfbuilder-linttrimmerge-sedcmds -i '' "${target_confdir}/${target_kernconf}_LINT"
     ;;
   *)
     echo "unknown command: '$1'" >&2
-    exit 64 # EX_USAGE
+    exit 1
     ;;
 esac

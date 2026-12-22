@@ -56,7 +56,7 @@ device		pci
 device		psm
 device		pt		#SCSI processor
 device		rdrand_rng	# Intel Bull Mountain RNG
-device		re		# RealTek 8139C+/8169/8169S/8110S
+device		re		# Realtek 8139C+/8169/8169S/8110S
 device		sa		#SCSI tapes
 device		sc
 device		scbus		#base SCSI code
