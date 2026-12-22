@@ -105,20 +105,24 @@ case "${cmd}" in
       "sys/conf/options.${target}"
     ;;
   linttrimmerge)
-    # fully comment out the LINT
-    sed 's/^\([ \t]*[a-z]\)/#\1/' sys/conf/NOTES sys/x86/conf/NOTES sys/amd64/conf/NOTES \
-      > "${target_confdir}/${target_kernconf}_LINT"
+    # 1. fully comment out the LINT
+    echo 's/^\([ \t]*[a-z]\)/#\1/' > /tmp/myfbuilder-linttrimmerge-sedcmds
 
-    # merge our manually trimmed config with the newest LINT by
+    # 2. merge our manually trimmed config with the newest LINT by
     # uncommenting the specific lines that appear in our trimmed
     # config. NOTE the usage of `grep -n` (for line numbers) and
     # `grep -f` (to compare against our trimmed config)
-    sed 's/^#\([a-z]\)/\1/' sys/conf/NOTES sys/x86/conf/NOTES sys/amd64/conf/NOTES | \
+    sed 's/^#\([a-z]\)/\1/' "${freebsd_src}/sys/conf/NOTES" "${freebsd_src}/sys/x86/conf/NOTES" "${freebsd_src}/sys/amd64/conf/NOTES" | \
       grep -xFnf "${target_confdir}/${target_kernconf}" | \
       cut -d: -f1 | \
       sed 's,$,s/^#//,' \
-      > /tmp/myfbuilder-linttrimmerge-sedcmds
-    sed -f /tmp/myfbuilder-linttrimmerge-sedcmds -i '' "${target_confdir}/${target_kernconf}_LINT"
+      >> /tmp/myfbuilder-linttrimmerge-sedcmds
+
+    # 3. set our KERNCONF's ident
+    echo "s/^#*ident\([ \t]*\).*/ident\1${target_kernconf}/" >> /tmp/myfbuilder-linttrimmerge-sedcmds
+
+    cat "${freebsd_src}/sys/conf/NOTES" "${freebsd_src}/sys/x86/conf/NOTES" "${freebsd_src}/sys/amd64/conf/NOTES" | \
+      sed -f /tmp/myfbuilder-linttrimmerge-sedcmds > "${target_confdir}/${target_kernconf}_LINT"
     ;;
   *)
     echo "unknown command: '$1'" >&2

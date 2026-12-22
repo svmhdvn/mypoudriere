@@ -50,13 +50,13 @@ ident		MYX470
 #maxusers	10
 
 # To statically compile in device wiring instead of /boot/device.hints
-#hints		"MYX470.hints"		# Default places to look for devices.
+#hints		"LINT.hints"		# Default places to look for devices.
 
 # Use the following to compile in values accessible to the kernel
 # through getenv() (or kenv(1) in userland). The format of the file
 # is 'variable=value', see kenv(1)
 #
-#env		"MYX470.env"
+#env		"LINT.env"
 
 #
 # The `makeoptions' parameter allows variables to be passed to the
@@ -177,7 +177,6 @@ options 	GEOM_PART_MBR		# MBR partitioning
 #options 	GEOM_SHSEC		# Shared secret.
 options 	GEOM_STRIPE		# Disk striping.
 #options 	GEOM_UZIP		# Read-only compressed disks
-#options 	GEOM_VINUM		# Vinum logical volume manager
 #options 	GEOM_VIRSTOR		# Virtual storage.
 #options 	GEOM_ZERO		# Performance testing helper.
 
@@ -193,8 +192,8 @@ options 	GEOM_STRIPE		# Disk striping.
 #####################################################################
 # Scheduler options:
 #
-# Specifying one of SCHED_4BSD or SCHED_ULE is mandatory.  These options
-# select which scheduler is compiled in.
+# The options below select the schedulers that are compiled in.  Specifying at
+# least one is mandatory.  Multiple ones can be compiled in.
 #
 # SCHED_4BSD is the historical, proven, BSD scheduler.  It has a global run
 # queue and no CPU affinity which makes it suboptimal for SMP.  It has very
@@ -203,15 +202,23 @@ options 	GEOM_STRIPE		# Disk striping.
 # SCHED_ULE provides significant performance advantages over 4BSD on many
 # workloads on SMP machines.  It supports cpu-affinity, per-cpu runqueues
 # and scheduler locks.  It also has a stronger notion of interactivity
-# which leads to better responsiveness even on uniprocessor machines.  This
-# is the default scheduler.
-#
+# which leads to better responsiveness even on uniprocessor machines.
+#options 	SCHED_4BSD
+options 	SCHED_ULE
+
+# At boot, the kernel will by default use the scheduler specified with the
+# DEFAULT_SCHEDULER option below.  If that option is missing, ULE will be used
+# if compiled in, else 4BSD if compiled in (for compatibility with older kernel
+# configurations).  In other cases, or if DEFAULT_SCHEDULER names a scheduler
+# not compiled in, the build will fail.  Another scheduler can be requested at
+# boot time by setting the 'kern.sched.name' tunable to a scheduler name, i.e.,
+# one of the options above with the SCHED_ prefix removed (so, in uppercase).
+#options 	DEFAULT_SCHEDULER=4BSD
+
 # SCHED_STATS is a debugging option which keeps some stats in the sysctl
 # tree at 'kern.sched.stats' and is useful for debugging scheduling decisions.
 #
-#options 	SCHED_4BSD
 #options 	SCHED_STATS
-options 	SCHED_ULE
 
 #####################################################################
 # SMP OPTIONS:
@@ -278,13 +285,21 @@ options 	MAXCPU=32
 # and WITNESS options.
 #options 	SX_NOINLINE
 
+# PREEMPTION allows the threads that are in the kernel to be preempted by
+#	  higher priority [interrupt] threads.  It helps with interactivity
+#	  and allows interrupt threads to run sooner rather than waiting.
+#options 	PREEMPTION
+
+# IPI_PREEMPTION instructs the 4BSD scheduler to immediately preempt a thread
+# running on a specific CPU when a thread pinned there has higher priority,
+# instead of waiting for a return to userland.  It has no effect on other
+# schedulers (e.g., ULE).
+#options 	IPI_PREEMPTION
+
 # SMP Debugging Options:
 #
 # CALLOUT_PROFILING enables rudimentary profiling of the callwheel data
 #	  structure used as backend in callout(9).
-# PREEMPTION allows the threads that are in the kernel to be preempted by
-#	  higher priority [interrupt] threads.  It helps with interactivity
-#	  and allows interrupt threads to run sooner rather than waiting.
 # FULL_PREEMPTION instructs the kernel to preempt non-realtime kernel
 #	  threads.  Its sole use is to expose race conditions and other
 #	  bugs during development.  Enabling this option will reduce
@@ -304,7 +319,6 @@ options 	MAXCPU=32
 #	  a lock hierarchy violation occurs or if locks are held when going to
 #	  sleep.
 # WITNESS_SKIPSPIN disables the witness checks on spin mutexes.
-#options 	PREEMPTION
 #options 	FULL_PREEMPTION
 #options 	WITNESS
 #options 	WITNESS_KDB
@@ -356,7 +370,6 @@ options 	MAXCPU=32
 #options 	COMPAT_FREEBSD10
 
 # Enable FreeBSD11 compatibility syscalls
-# TODO waiting on https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=284298
 options 	COMPAT_FREEBSD11
 
 # Enable FreeBSD12 compatibility syscalls
@@ -367,6 +380,9 @@ options 	COMPAT_FREEBSD13
 
 # Enable FreeBSD14 compatibility syscalls
 options 	COMPAT_FREEBSD14
+
+# Enable FreeBSD15 compatibility syscalls
+options 	COMPAT_FREEBSD15
 
 # Enable Linux Kernel Programming Interface
 options 	COMPAT_LINUXKPI
@@ -436,6 +452,13 @@ options 	SYSVMSG
 # interfere with serial console operation.
 #
 #options 	SYSCTL_DEBUG
+
+#
+# Compile test-only failure-injection hooks in supporting device drivers.
+# These expose destructive controls below debug.fail_point and are omitted
+# by default.
+#
+#options 	DRIVER_FAILPOINTS
 
 #
 # Enable textdump by default, this disables kernel core dumps.
@@ -626,6 +649,11 @@ options 	SYSVMSG
 #options 	TSLOG
 #options 	TSLOGSIZE=262144
 
+#
+# The KLD_DEBUG debug option enables debug printfs in the kernel linker.
+#
+#options 	KLD_DEBUG=3
+
 
 #####################################################################
 # PERFORMANCE MONITORING OPTIONS
@@ -681,6 +709,7 @@ options 	TCP_OFFLOAD		# TCP offload support.
 options  	TCP_RFC7413		# TCP Fast Open
 
 options  	TCPHPTS
+#options 	TCP_HPTS_KTEST		# Add KTEST support for HPTS
 
 # In order to enable IPSEC you MUST also add device crypto to
 # your kernel configuration
@@ -881,6 +910,10 @@ device		ether
 # frames in UDP packets according to RFC7348.
 #device		vxlan
 
+# The `geneve' device implements the GENEVE encapsulation of virtual
+# overlays according to RFC8926.
+#device		geneve
+
 #  The `wlan' device provides generic code to support 802.11
 #  drivers, including host AP mode; it is MANDATORY for the wi,
 #  and ath drivers and will eventually be required by all 802.11 drivers.
@@ -890,12 +923,13 @@ device		ether
 #options 	IEEE80211_SUPPORT_MESH	#enable 802.11s D3.0 support
 #options 	IEEE80211_SUPPORT_TDMA	#enable TDMA support
 
-#  The `wlan_wep', `wlan_tkip', and `wlan_ccmp' devices provide
-#  support for WEP, TKIP, and AES-CCMP crypto protocols optionally
-#  used with 802.11 devices that depend on the `wlan' module.
+#  The `wlan_wep', `wlan_tkip', `wlan_ccmp', and `wlan_gcmp' devices provide
+#  support for WEP, TKIP, AES-CCMP and AES-GCMP crypto protocols optionally used
+#  with 802.11 devices that depend on the `wlan' module.
 #device		wlan_wep
-#device		wlan_ccmp
 #device		wlan_tkip
+#device		wlan_ccmp
+#device		wlan_gcmp
 
 #  The `wlan_xauth' device provides support for external (i.e. user-mode)
 #  authenticators for use with 802.11 drivers that use the `wlan'
@@ -1026,15 +1060,10 @@ device		netmap
 #
 # PF_DEFAULT_TO_DROP causes the default pf(4) rule to deny everything.
 #
-# TCPPCAP enables code which keeps the last n packets sent and received
-# on a TCP socket.
-#
 # TCP_BLACKBOX enables enhanced TCP event logging.
 #
 # TCP_HHOOK enables the hhook(9) framework hooks for the TCP stack.
 # SOCKET_HHOOK enables the hhook(9) framework hooks for socket operations.
-#
-# ROUTE_MPATH provides support for multipath routing.
 #
 #options 	MROUTING		# Multicast routing
 #options 	IPFIREWALL		#firewall
@@ -1049,13 +1078,12 @@ device		netmap
 #options 	IPFILTER_LOG		#ipfilter logging
 #options 	IPFILTER_LOOKUP		#ipfilter pools
 #options 	IPFILTER_DEFAULT_BLOCK	#block all packets by default
+#options		IPFILTER_IPFS		#enable experimental ipfs(8) support
 #options 	IPSTEALTH		#support for stealth forwarding
 #options 	PF_DEFAULT_TO_DROP	#drop everything by default
-#options 	TCPPCAP
 #options 	TCP_BLACKBOX
 #options 	TCP_HHOOK
 #options		SOCKET_HHOOK
-#options 	ROUTE_MPATH
 
 # The MBUF_STRESS_TEST option enables options which create
 # various random failures / extreme cases related to mbuf
@@ -1175,9 +1203,7 @@ options 	UFS_DIRHASH
 
 # Make the md device a potential root device, either with preloaded
 # images of type mfs_root or md_root.
-#options		MD_ROOT
-#makeoptions	MFS_IMAGE=/home/siva/.cache/mypoudriere/mfs/x470/mfsroot.img.uzst
-#options		ROOTDEVNAME=\"ufs:md0.uzip\"
+#options 	MD_ROOT
 
 # Write-protect the md root device so that it may not be mounted writeable.
 #options 	MD_ROOT_READONLY
@@ -1256,6 +1282,7 @@ options 	_KPOSIX_PRIORITY_SCHEDULING
 #options 	MAC_BIBA
 #options 	MAC_BSDEXTENDED
 #options 	MAC_DDB
+#options 	MAC_DO
 #options 	MAC_IFOFF
 #options 	MAC_IPACL
 #options 	MAC_LOMAC
@@ -1599,6 +1626,8 @@ device		vt
 #envvar		hint.isp.0.portwnn="w50000000aaaa0000"
 #envvar		hint.isp.0.nodewnn="w50000000aaaa0001"
 #device		ispfw
+# Only works on aarch64 and amd64
+#device		mpi3mr			# LSI-Logic MPT-Fusion 4
 #device		mpr			# LSI-Logic MPT-Fusion 3
 #device		mps			# LSI-Logic MPT-Fusion 2
 #device		mpt			# LSI-Logic MPT-Fusion
@@ -1730,7 +1759,7 @@ device		ata		# Legacy ATA/SATA controllers
 # PCI ATA chipsets
 #device		ataacard	# ACARD
 #device		ataacerlabs	# Acer Labs Inc. (ALI)
-#device		ataamd		# American Micro Devices (AMD)
+#device		ataamd		# Advanced Micro Devices (AMD)
 #device		ataati		# ATI
 #device		atacenatek	# Cenatek
 #device		atacypress	# Cypress
@@ -1850,10 +1879,9 @@ device  	mii_bitbang	# Common module for bit-bang'ing the MII
 #device  	nsphyter	# NatSemi DP83843/DP83815
 #device  	pnaphy		# HomePNA
 #device  	qsphy		# Quality Semiconductor QS6612
-#device  	rdcphy		# RDC Semiconductor R6040
-#device  	rgephy		# RealTek 8169S/8110S/8211B/8211C
-#device  	rlphy		# RealTek 8139
-#device  	rlswitch	# RealTek 8305
+#device  	rgephy		# Realtek 8169S/8110S/8211B/8211C
+#device  	rlphy		# Realtek 8139
+#device  	rlswitch	# Realtek 8305
 #device  	smcphy		# SMSC LAN91C111
 #device  	tdkphy		# TDK 89Q2120
 #device  	truephy		# LSI TruePHY
@@ -1899,7 +1927,6 @@ device  	mii_bitbang	# Common module for bit-bang'ing the MII
 #	(hint of prefer_iomap can be done to prefer I/O instead of Mem mapping)
 # gem:  Apple GMAC/Sun ERI/Sun GEM
 # jme:  JMicron JMC260 Fast Ethernet/JMC250 Gigabit Ethernet based adapters.
-# le:   AMD Am7900 LANCE and Am79C9xx PCnet
 # lge:	Support for PCI gigabit ethernet adapters based on the Level 1
 #	LXT1001 NetCellerator chipset. This includes the D-Link DGE-500SX,
 #	SMC TigerCard 1000 (SMC9462SX), and some Addtron cards.
@@ -1923,17 +1950,18 @@ device  	mii_bitbang	# Common module for bit-bang'ing the MII
 #	EP-320G-TX and the Netgear GA622T.
 # oce:	Emulex 10 Gbit adapters (OneConnect Ethernet)
 # ral:	Ralink Technology IEEE 802.11 wireless adapter
-# re:   RealTek 8139C+/8169/816xS/811xS/8101E PCI/PCIe Ethernet adapter
-# rl:   Support for PCI fast ethernet adapters based on the RealTek 8129/8139
-#       chipset.  Note that the RealTek driver defaults to using programmed
+# re:   Realtek 8139C+/8169/816xS/811xS/8101E PCI/PCIe Ethernet adapter
+# rge:  Realtek 8125/8126/8127 PCIe Ethernet adapter
+# rl:   Support for PCI fast ethernet adapters based on the Realtek 8129/8139
+#       chipset.  Note that the Realtek driver defaults to using programmed
 #       I/O to do register accesses because memory mapped mode seems to cause
 #       severe lockups on SMP hardware.  This driver also supports the
 #       Accton EN1207D `Cheetah' adapter, which uses a chip called
-#       the MPX 5030/5038, which is either a RealTek in disguise or a
-#       RealTek workalike.  Note that the D-Link DFE-530TX+ uses the RealTek
+#       the MPX 5030/5038, which is either a Realtek in disguise or a
+#       Realtek workalike.  Note that the D-Link DFE-530TX+ uses the Realtek
 #       chipset and is supported by this driver, not the 'vr' driver.
-# rtwn: RealTek wireless adapters.
-# rtwnfw: RealTek wireless firmware.
+# rtwn: Realtek wireless adapters.
+# rtwnfw: Realtek wireless firmware.
 # sge:  Silicon Integrated Systems SiS190/191 Fast/Gigabit Ethernet adapter
 # sis:  Support for NICs based on the Silicon Integrated Systems SiS 900,
 #       SiS 7016 and NS DP83815 PCI fast ethernet controller chips.
@@ -1956,7 +1984,6 @@ device  	mii_bitbang	# Common module for bit-bang'ing the MII
 #       Technologies VT3043 `Rhine I' and VT86C100A `Rhine II' chips,
 #       including the D-Link DFE520TX and D-Link DFE530TX (see 'rl' for
 #       DFE530TX+), the Hawking Technologies PN102TX, and the AOpen/Acer ALN-320.
-# vte:  DM&P Vortex86 RDC R6040 Fast Ethernet
 # xl:   Support for the 3Com 3c900, 3c905, 3c905B and 3c905C (Fast)
 #       Etherlink XL cards and integrated controllers.  This includes the
 #       integrated 3c905B-TX chips in certain Dell Optiplex and Dell
@@ -1987,31 +2014,33 @@ device  	mii_bitbang	# Common module for bit-bang'ing the MII
 #device		msk		# Marvell/SysKonnect Yukon II Gigabit Ethernet
 #device		my		# Myson Fast Ethernet (MTD80X, MTD89X)
 #device		nge		# NatSemi DP83820 gigabit Ethernet
-device		re		# RealTek 8139C+/8169/8169S/8110S
-#device		rl		# RealTek 8129/8139
+device		re		# Realtek 8139C+/8169/8169S/8110S
+#device		rl		# Realtek 8129/8139
 #device		sge		# Silicon Integrated Systems SiS190/191
 #device		sis		# Silicon Integrated Systems SiS 900/SiS 7016
 #device		sk		# SysKonnect SK-984x & SK-982x gigabit Ethernet
 #device		ste		# Sundance ST201 (D-Link DFE-550TX)
 #device		stge		# Sundance/Tamarack TC9021 gigabit Ethernet
 #device		vr		# VIA Rhine, Rhine II
-#device		vte		# DM&P Vortex86 RDC R6040 Fast Ethernet
 #device		xl		# 3Com 3c90x (``Boomerang'', ``Cyclone'')
+
+# MDIO bus for Ethernet NICs that directly expose the MDIO bus
+#device		mdio
 
 # PCI/PCI-X/PCIe Ethernet NICs that use iflib infrastructure
 #device		iflib
 #device		em		# Intel Pro/1000 Gigabit Ethernet
-#device		ix		# Intel Pro/10Gbe PCIE Ethernet
-#device		ixv		# Intel Pro/10Gbe PCIE Ethernet VF
+#device		ix		# Intel Pro/10GbE PCIE Ethernet
+#device		ixv		# Intel Pro/10GbE PCIE Ethernet VF
 
 # PCI Ethernet NICs.
 #device		cxgb		# Chelsio T3 10 Gigabit Ethernet
 #device		cxgb_t3fw	# Chelsio T3 10 Gigabit Ethernet firmware
 #device		cxgbe		# Chelsio T4-T6 1/10/25/40/100 Gigabit Ethernet
 #device		cxgbev		# Chelsio T4-T6 Virtual Functions
-#device		le		# AMD Am7900 LANCE and Am79C9xx PCnet
 #device		mxge		# Myricom Myri-10G 10GbE NIC
-#device		oce		# Emulex 10 GbE (OneConnect Ethernet)
+#device		rge		# Realtek 8125/8126/8127
+#device		oce		# Emulex 10GbE (OneConnect Ethernet)
 #device		ti		# Alteon Networks Tigon I/II gigabit Ethernet
 
 # PCI IEEE 802.11 Wireless NICs
@@ -2062,7 +2091,8 @@ device		re		# RealTek 8139C+/8169/8169S/8110S
 # mismatch between the mbuf size assumed by the kernel and the mbuf size
 # assumed by a module.  The only driver that currently has the ability to
 # detect a mismatch is ti(4).
-#options 	MCLSHIFT=11	# mbuf cluster shift in bits, 11 == 2KB
+#options 	MCLSHIFT=12	# mbuf cluster shift in bits, 12 == 4 kB
+				#   default is 11 == 2 kB
 #options 	MSIZE=256	# mbuf size in bytes
 
 #
@@ -2084,12 +2114,15 @@ device		re		# RealTek 8139C+/8169/8169S/8110S
 #		    zero if don't know what to put in (and you don't,
 #		    since this is unsupported at the moment...).
 #
+# snd_acp:		AMD ACP 6.x and 7.x digital microphones (PDM).
 # snd_als4000:		Avance Logic ALS4000 PCI.
 # snd_atiixp:		ATI IXP 200/300/400 PCI.
 # snd_cmi:		CMedia CMI8338/CMI8738 PCI.
+# snd_cs35l54:		Cirrus Logic CS35L54 speaker amplifiers (I2C, ACPI).
 # snd_cs4281:		Crystal Semiconductor CS4281 PCI.
 # snd_csa:		Crystal Semiconductor CS461x/428x PCI. (except
 #			4281)
+# snd_dummy:		Dummy testing driver.
 # snd_emu10k1:		Creative EMU10K1 PCI and EMU10K2 (Audigy) PCI.
 # snd_emu10kx:		Creative SoundBlaster Live! and Audigy
 # snd_envy24:		VIA Envy24 and compatible, needs snd_spicds.
@@ -2107,18 +2140,21 @@ device		re		# RealTek 8139C+/8169/8169S/8110S
 # snd_neomagic:		Neomagic 256 AV/ZX PCI.
 # snd_solo:		ESS Solo-1x PCI.
 # snd_spicds:		SPI codec driver, needed by Envy24/Envy24HT drivers.
-# snd_t4dwave:		Trident 4DWave DX/NX PCI, Sis 7018 PCI and Acer Labs
+# snd_t4dwave:		Trident 4DWave DX/NX PCI, SiS 7018 PCI and Acer Labs
 #			M5451 PCI.
 # snd_uaudio:		USB audio.
 # snd_via8233:		VIA VT8233x PCI.
 # snd_via82c686:	VIA VT82C686A PCI.
 # snd_vibes:		S3 Sonicvibes PCI.
 
+#device		snd_acp
 #device		snd_als4000
 #device		snd_atiixp
 #device		snd_cmi
+#device		snd_cs35l54
 #device		snd_cs4281
 #device		snd_csa
+#device		snd_dummy
 #device		snd_emu10k1
 #device		snd_emu10kx
 #device		snd_envy24
@@ -2158,38 +2194,21 @@ device		re		# RealTek 8139C+/8169/8169S/8110S
 #
 # Following options are intended for debugging/testing purposes:
 #
-# SND_DEBUG                    Enable extra debugging code that includes
-#                              sanity checking and possible increase of
-#                              verbosity.
-#
 # SND_DIAGNOSTIC               Similar in a spirit of INVARIANTS/DIAGNOSTIC,
 #                              zero tolerance against inconsistencies.
-#
-# SND_FEEDER_MULTIFORMAT       By default, only 16/32 bit feeders are compiled
-#                              in. This options enable most feeder converters
-#                              except for 8bit. WARNING: May bloat the kernel.
-#
-# SND_FEEDER_FULL_MULTIFORMAT  Ditto, but includes 8bit feeders as well.
 #
 # SND_FEEDER_RATE_HP           (feeder_rate) High precision 64bit arithmetic
 #                              as much as possible (the default trying to
 #                              avoid it). Possible slowdown.
 #
-# SND_PCM_64                   (Only applicable for i386/32bit arch)
+# SND_PCM_64                   (Only applicable for 32bit arch)
 #                              Process 32bit samples through 64bit
 #                              integer/arithmetic. Slight increase of dynamic
 #                              range at a cost of possible slowdown.
 #
-# SND_OLDSTEREO                Only 2 channels are allowed, effectively
-#                              disabling multichannel processing.
-#
-#options 	SND_DEBUG
 #options 	SND_DIAGNOSTIC
-#options 	SND_FEEDER_MULTIFORMAT
-#options 	SND_FEEDER_FULL_MULTIFORMAT
 #options 	SND_FEEDER_RATE_HP
 #options 	SND_PCM_64
-#options 	SND_OLDSTEREO
 
 #
 # Cardbus
@@ -2439,7 +2458,7 @@ device		hid		# Generic HID support
 device		hidbus		# HID bus
 device		hidmap		# HID to evdev mapping
 device		hidraw		# Raw access driver
-#options 	HIDRAW_MAKE_UHID_ALIAS	# install /dev/uhid alias
+#options 	HIDRAW_MAKE_UHID_ALIAS	# install /dev/uhid alias for /dev/hidraw
 #device		hconf		# Multitouch configuration TLC
 #device		hcons		# Consumer controls
 #device		hgame		# Generic game controllers
@@ -2447,8 +2466,13 @@ device		hkbd		# HID keyboard
 device		hms		# HID mouse
 #device		hmt		# HID multitouch (MS-compatible)
 #device		hpen		# Generic pen driver
+#device		hrfkill		# RFKILL driver
 device		hsctrl		# System controls
 #device		ps4dshock	# Sony PS4 DualShock 4 gamepad driver
+#device		ps5dsense	# Sony PS5 DualSense gamepad driver
+#device		u2f		# FIDO/U2F authenticator
+#options 	U2F_DROP_UHID_ALIAS	# Do not install /dev/uhid alias for
+				# /dev/u2f/ and rename driver from uhid to u2f
 #device		xb360gp		# XBox 360 gamepad driver
 
 #####################################################################
@@ -2551,14 +2575,14 @@ device		usbhid
 # and 2104USB, and the Corega USB-T.
 #device		kue
 #
-# RealTek RTL8150 USB to fast ethernet. Supports the Melco LUA-KTX
+# Realtek RTL8150 USB to fast ethernet. Supports the Melco LUA-KTX
 # and the GREEN HOUSE GH-USB100B.
 #device		rue
 #
 # Davicom DM9601E USB to fast ethernet. Supports the Corega FEther USB-TXC.
 #device		udav
 #
-# RealTek RTL8152/RTL8153 USB Ethernet driver
+# Realtek RTL8152/RTL8153 USB Ethernet driver
 #device		ure
 #
 # Moschip MCS7730/MCS7840 USB to fast ethernet. Supports the Sitecom LN030.
@@ -2620,8 +2644,10 @@ device		usbhid
 #device		firewire	# FireWire bus code
 #device		sbp		# SCSI over Firewire (Requires scbus and da)
 #device		sbp_targ	# SBP-2 Target mode  (Requires scbus and targ)
-#device		fwe		# Ethernet over FireWire (non-standard!)
 #device		fwip		# IP over FireWire (RFC2734 and RFC3146)
+#device		fwcam		# IIDC digital cameras over FireWire
+#device		fwdv		# AV/C DV capture over FireWire
+#device		fwisound	# Apple FireWire audio
 
 #####################################################################
 # dcons support (Dumb Console Device)
@@ -2654,10 +2680,6 @@ device		cryptodev	# /dev/crypto for access to h/w
 
 #device		ccr		# Chelsio T6
 
-#device		hifn		# Hifn 7951, 7781, etc.
-#options 	HIFN_DEBUG	# enable debugging support: hw.hifn.debug
-#options 	HIFN_RNDTEST	# enable rndtest support
-
 #device		safe		# SafeNet 1141
 #options 	SAFE_DEBUG	# enable debugging support: hw.safe.debug
 #options 	SAFE_RNDTEST	# enable rndtest support
@@ -2673,7 +2695,6 @@ device		cryptodev	# /dev/crypto for access to h/w
 
 # Debug options
 #options 	BUS_DEBUG	# enable newbus debugging
-#options 	DEBUG_VFS_LOCKS	# enable VFS lock debugging
 #options 	SOCKBUF_DEBUG	# enable sockbuf last record/mb tail checking
 #options 	IFMEDIA_DEBUG	# enable debugging in net/if_media.c
 
@@ -2791,7 +2812,6 @@ device		cryptodev	# /dev/crypto for access to h/w
 
 # Resource Accounting
 options 	RACCT
-options		RACCT_DEFAULT_TO_DISABLED
 
 # Resource Limits
 options 	RCTL
@@ -2829,6 +2849,10 @@ options 	RCTL
 # environment.
 #options 	RANDOM_ENABLE_ETHER	# ether_input
 
+#options 	RANDOM_ENABLE_KBD
+#options 	RANDOM_ENABLE_MOUSE
+#options 	RANDOM_ENABLE_TPM	# implies TPM_HARVEST
+
 # Module to enable execution of application via emulators like QEMU
 #options         IMGACT_BINMISC
 
@@ -2837,14 +2861,14 @@ options 	RCTL
 options 	GZIO
 
 # zstd support
-# This enables support for Zstd compressed core dumps, GEOM_UZIP images,
-# and is required by zfs if statically linked.
+# This enables support for Zstandard compression for core dumps,
+# kernel dumps, GEOM_UZIP images, and tarfs, and is required by zfs.
 options 	ZSTDIO
 
 # BHND(4) drivers
 #options 	BHND_LOGLEVEL	# Logging threshold level
 
-# evdev interface 
+# evdev interface
 device		evdev		# input event device support
 #options 	EVDEV_SUPPORT	# evdev support in legacy drivers
 #options 	EVDEV_DEBUG	# enable event debug msgs
@@ -2857,9 +2881,9 @@ device		uinput		# install /dev/uinput cdev
 # Serial Peripheral Interface (SPI) support.
 device		spibus		# Bus support.
 #device		at45d		# DataFlash driver
-#device		cqspi		# 
+#device		cqspi		#
 #device		mx25l		# SPIFlash driver
-#device		n25q		# 
+#device		n25q		#
 #device		spigen		# Generic access to SPI devices from userland.
 # Enable legacy /dev/spigenN name aliases for /dev/spigenX.Y devices.
 #options 	SPIGEN_LEGACY_CDEVNAME # legacy device names for spigen
@@ -2873,6 +2897,9 @@ options 	STATS
 
 # File system monitoring
 device		filemon		# file monitoring for make(1) meta-mode
+
+# Options for the Intel QuickAssist (QAT) driver.
+#options		QAT_DISABLE_SAFE_DC_MODE	# Disable QAT safe data compression mode (only for 4940 devices).
 #
 
 # Common NOTES between i386 and amd64
@@ -2903,13 +2930,6 @@ device		filemon		# file monitoring for make(1) meta-mode
 #####################################################################
 # SMP OPTIONS:
 #
-# Notes:
-#
-# IPI_PREEMPTION instructs the kernel to preempt threads running on other
-# CPUS if needed.  Relies on the PREEMPTION option
-
-# Optional:
-#options 	IPI_PREEMPTION
 
 # Debugging options.
 #
@@ -2999,16 +3019,11 @@ device		isa
 # fails to detect >64MB RAM you will have to use the MAXMEM option.
 # The amount is in kilobytes, so for a machine with 128MB of RAM, it would
 # be 131072 (128 * 1024).
-#
-# BROKEN_KEYBOARD_RESET disables the use of the keyboard controller to
-# reset the CPU for reboot.  This is needed on some systems with broken
-# keyboard controllers.
 
 #options 	AUTO_EOI_1
 #options 	AUTO_EOI_2
 
 #options 	MAXMEM=(128*1024)
-#options 	BROKEN_KEYBOARD_RESET
 
 #
 # AGP GART support
@@ -3052,6 +3067,9 @@ device		acpi_wmi
 
 # ACPI Sony extra (LCD brightness)
 #device		acpi_sony
+
+# ACPI System76 extra (Keyboard brightness, Keyboard color)
+#device		acpi_system76
 
 # ACPI Toshiba Extras (LCD backlight/brightness, video output, etc.)
 #device		acpi_toshiba
@@ -3262,6 +3280,9 @@ device		vt_vbefb	# VBE framebuffer
 # PMC-Sierra SAS/SATA controller
 #device		pmspcv
 
+#device		ocs_fc			# Emulex FC adapters
+#device		tws			# LSI 3ware 9750 SATA+SAS 6Gb/s RAID controller
+
 #
 # Standard floppy disk controllers and floppy tapes, supports
 # the Y-E DATA External FDD (PC Card)
@@ -3314,17 +3335,21 @@ device		cpufreq
 # wpi:	Intel 3945ABG Wireless LAN controller
 #	Requires the wpi firmware module
 
+#device		aq		# Aquantia / Marvell AQC1xx
 #device		bxe		# Broadcom NetXtreme II BCM5771X/BCM578XX 10GbE
 #device		gve		# Google Virtual NIC (gVNIC)
 #device		igc		# Intel I225 2.5G Ethernet
 #device		ipw		# Intel 2100 wireless NICs.
 #device		iwi		# Intel 2200BG/2225BG/2915ABG wireless NICs.
+#device		iwm		# Intel IEEE 802.11ac wireless NICs.
 #device		iwn		# Intel 4965/1000/5000/6000 wireless NICs.
+#device		iwx		# Intel IEEE 802.11ax wireless NICs.
 #device  	mthca		# Mellanox HCA InfiniBand
 #device  	mlx4		# Shared code module between IB and Ethernet
 #device  	mlx4ib		# Mellanox ConnectX HCA InfiniBand
 #device  	mlx4en		# Mellanox ConnectX HCA Ethernet
 #device		nfe		# nVidia nForce MCP on-board Ethernet
+#device		vge		# VIA VT612x gigabit Ethernet
 #device		vmx		# VMware VMXNET3 Ethernet
 #device		wpi		# Intel 3945ABG wireless NICs.
 
@@ -3395,26 +3420,11 @@ device		cpufreq
 # Miscellaneous hardware:
 #
 # ipmi: Intelligent Platform Management Interface
-# pbio: Parallel (8255 PPI) basic I/O (mode 0) port (e.g. Advantech PCL-724)
 # smbios: DMI/SMBIOS entry point (requires EFIRT option)
-# vpd: Vital Product Data kernel interface
-# asmc: Apple System Management Controller
-# si: Specialix International SI/XIO or SX intelligent serial card
 # tpm: Trusted Platform Module
 
-# Notes on the Specialix SI/XIO driver:
-#  The host card is memory, not IO mapped.
-#  The Rev 1 host cards use a 64K chunk, on a 32K boundary.
-#  The Rev 2 host cards use a 32K chunk, on a 32K boundary.
-#  The cards can use an IRQ of 11, 12 or 15.
-
 device		ipmi
-#device		pbio
-#envvar		hint.pbio.0.at="isa"
-#envvar		hint.pbio.0.port="0x360"
 device		smbios
-#device		vpd
-#device		asmc
 device		tpm
 #device		padlock_rng	# VIA Padlock RNG
 device		rdrand_rng	# Intel Bull Mountain RNG
@@ -3550,6 +3560,13 @@ cpu		HAMMER			# aka K8, aka Opteron & Athlon64
 # Options for CPU features.
 #
 
+#
+# CPU-related drivers
+#
+
+# Intel CPU-specific C-state residency counters
+#device		intel_cpu_cstate
+
 
 #####################################################################
 # HARDWARE DEVICE CONFIGURATION
@@ -3561,20 +3578,20 @@ cpu		HAMMER			# aka K8, aka Opteron & Athlon64
 # vt(4) drivers.
 device		vt_efifb	# EFI framebuffer
 
-# 3Dfx Voodoo Graphics, Voodoo II /dev/3dfx CDEV support.  This will create
-# the /dev/3dfx0 device to work with glide implementations.  This should get
-# linked to /dev/3dfx and /dev/voodoo.  Note that this is not the same as
-# the tdfx DRI module from XFree86 and is completely unrelated.
-#
-
-#device		tdfx			# Enable 3Dfx Voodoo support
+# Thunderbolt (USB 4.0) support
+#device		thunderbolt
+#options		THUNDERBOLT_DEBUG
 
 #
-# RAID adapters
+# Framework for Google accelerator ASICs; see gasket(4).
 #
+#device		gasket
 
-#XXX this stores pointers in a 32bit field that is defined by the hardware
-#device	pst
+#
+# Google Apex Edge TPU, as found on Coral PCIe and M.2 modules.  Requires
+# the gasket framework above.
+#
+#device		apex
 
 #
 # Microsemi smartpqi controllers.
@@ -3582,6 +3599,12 @@ device		vt_efifb	# EFI framebuffer
 # CAM infrastructure.
 #
 #device		smartpqi
+
+# Broadcom MPT Fusion, version 4, is 64-bit only
+#device		mpi3mr			# LSI-Logic MPT-Fusion 4
+
+# Universal Flash Storage Host Controller Interface support
+#device 		ufshci			# UFS host controller
 
 #
 # Network interfaces:
@@ -3619,6 +3642,9 @@ device		vt_efifb	# EFI framebuffer
 
 #device		ioat		# Intel I/OAT DMA engine
 
+# Intel ME Host Firmware Status (HFSTS) debug probe
+#device		hfsts
+
 # EFI Runtime Services support
 options 	EFIRT
 
@@ -3627,6 +3653,10 @@ device		efidev
 
 # EFI RTC
 device		efirtc
+
+# Apple System Management Controller (SMC)
+#device		asmc
+#options		ASMC_DEBUG	# Enable asmc(4)-specific debug logic.
 
 #
 # Intel QuickAssist driver with OpenCrypto support
@@ -3684,12 +3714,4 @@ options 	ZFS
 #options	KUBSAN			# Kernel Undefined Behavior Sanitizer
 #options	KCSAN			# Kernel Concurrency Sanitizer
 #options	KASAN			# Kernel Address Sanitizer
-#options	KCSAN			# Kernel Concurrency Sanitizer
 #options	KMSAN			# Kernel Memory Sanitizer
-
-#####################################################################
-# SIVA STUFF
-
-# TODO enable once vmm(4) can be built statically into the kernel
-# needed for bhyve
-#device		vmm

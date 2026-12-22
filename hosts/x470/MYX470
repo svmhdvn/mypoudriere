@@ -36,6 +36,7 @@ device		hidmap		# HID to evdev mapping
 device		hidraw		# Raw access driver
 device		hkbd		# HID keyboard
 device		hms		# HID mouse
+device		hrfkill		# RFKILL driver
 device		hsctrl		# System controls
 device		hwpmc			# Driver (also a loadable module)
 device		ichwd
@@ -68,6 +69,7 @@ device		splash
 device		targ		#SCSI Target Mode Code
 device		targbh		#SCSI Target Mode Blackhole Device
 device		tpm
+device		u2f		# FIDO/U2F authenticator
 device		uart
 device		uhci
 device		uhid
@@ -132,6 +134,7 @@ options 	KERN_TLS		# TLS transmit and receive offload
 options 	LIBALIAS
 options 	LIBICONV
 options 	LIBMCHAIN
+options 	MAC_DO
 options 	MAXCPU=32
 options 	MSDOSFS			#MS DOS File System (FAT, FAT32)
 options 	NETLINK
