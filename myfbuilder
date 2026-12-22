@@ -70,3 +70,30 @@ src_llvm_version="$(make -C "${freebsd_src}" -f lib/clang/libllvm/Makefile -V SH
 # NOTE use this to determine a system's CPUTYPE, then add it to a make.conf
 # inside the hosts/ directory
 #cputype="$(cc -v -x c -E -march=native /dev/null 2>&1 | sed -n 's/.*-target-cpu *\([^ ]*\).*/\1/p')"
+
+cmd="$1"
+case "${cmd}" in
+  host_pkgbase)
+    build_host_pkgbase
+    #mkdir -p "${tarballs}"
+    #tar -C "${host_pkgbase_repo}" -cvf "${tarballs}/${target_hostname}-host-pkgbase.tar.zst" --zstd --strip-components 1 .
+    ;;
+  showsrcconf)
+    if [ -n "${2:-}" ]; then
+      # rev given, show TODO
+    else
+      # no rev given, just show the current config
+      SRC_MAKE showconfig
+    fi
+    ;;
+  diffsrcconf)
+    git cat-file -p main-stabweek-2026-Dec:tools/build/options | awk '$4 ~ /[A-Z0-9_]/ { print $4 }' | sed 's/^WITH[^_]*//g' | sort -u
+    ;;
+  diffkernconf)
+    SRC_MAKE showconfig
+    ;;
+  *)
+    echo "unknown command: '$1'" >&2
+    exit 64 # EX_USAGE
+    ;;
+esac
