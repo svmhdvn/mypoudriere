@@ -1278,7 +1278,7 @@ options 	_KPOSIX_PRIORITY_SCHEDULING
 #options 	AUDIT
 
 # Support for Mandatory Access Control (MAC):
-#options 	MAC
+options 	MAC
 #options 	MAC_BIBA
 #options 	MAC_BSDEXTENDED
 #options 	MAC_DDB

@@ -3,13 +3,14 @@
 set -euo pipefail
 
 SRC_MAKE() {
-  env MAKEOBJDIRPREFIX="${cache}/obj/${target_hostname}-host" \
+  env MAKEOBJDIRPREFIX="${cache}/obj/${target_hostname}" \
     make -C "${freebsd_src}" -j"${nproc}" -ss -de \
       __MAKE_CONF="${target_confdir}/${target_hostname}-common-make.conf" \
-      SRCCONF="${target_confdir}/${target_hostname}-host-src.conf" \
-      SRC_ENV_CONF="${target_confdir}/${target_hostname}-host-src-env.conf" \
-      KERNCONF=GENERIC-NODEBUG \
-      REPODIR="${repodir_prefix}-host" \
+      SRCCONF="${target_confdir}/${target_hostname}-src.conf" \
+      SRC_ENV_CONF="${target_confdir}/${target_hostname}-src-env.conf" \
+      KERNCONF="${target_kernconf}" \
+      KERNCONFDIR="${target_confdir}" \
+      REPODIR="${repodir_prefix}" \
       CROSS_COMPILER="llvm${src_llvm_version}" \
       -DWITH_META_MODE \
       -DWITH_CCACHE_BUILD \
@@ -32,11 +33,11 @@ confdiff() {
   git -C "${freebsd_src}" diff "${oldrev}" "${newrev}" -- "$@"
 }
 
-build_host_pkgbase() {
+build_pkgbase() {
   git -C "${freebsd_src}" pull upstream main
   grep '^[a-z]' "${target_confdir}/${target_kernconf}_LINT" \
     | sort -u > "${target_confdir}/${target_kernconf}"
-  SRC_MAKE buildworld buildkernel packages
+  SRC_MAKE buildworld buildkernel update-packages
 }
 
 _hostname="$(hostname)"
@@ -72,8 +73,6 @@ freebsd_version="$(sh ${freebsd_src}/sys/conf/newvers.sh -V REVISION | grep -o '
 target_abi="FreeBSD:${freebsd_version%%.*}:${target_arch}"
 
 repodir_prefix="${cache}/pkgbase_repos/${target_hostname}"
-host_pkgbase_repo="${repodir_prefix}-host/${target_abi}/latest"
-jail_pkgbase_repo="${repodir_prefix}-jail/${target_abi}/latest"
 
 # NOTE this is really a cleaner way of doing it, but the grep works even without a TOOLCHAIN.
 src_llvm_version="$(make -C "${freebsd_src}" -f lib/clang/libllvm/Makefile -V SHLIB_MAJOR)"
@@ -85,8 +84,8 @@ src_llvm_version="$(make -C "${freebsd_src}" -f lib/clang/libllvm/Makefile -V SH
 
 cmd="$1"
 case "${cmd}" in
-  host_pkgbase)
-    build_host_pkgbase
+  build)
+    build_pkgbase
     ;;
   srcconfshow)
     SRC_MAKE showconfig | sed -e 's/yes/[01;92myes[00m/g' -e 's/no/[01;31mno[00m/g' | less -Ri
