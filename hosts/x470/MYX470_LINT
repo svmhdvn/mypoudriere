@@ -381,7 +381,7 @@ options 	COMPAT_FREEBSD13
 # Enable FreeBSD14 compatibility syscalls
 options 	COMPAT_FREEBSD14
 
-# Enable FreeBSD15 compatibility syscalls
+# Enable FreeBSD14 compatibility syscalls
 options 	COMPAT_FREEBSD15
 
 # Enable Linux Kernel Programming Interface
@@ -1282,7 +1282,7 @@ options 	_KPOSIX_PRIORITY_SCHEDULING
 #options 	MAC_BIBA
 #options 	MAC_BSDEXTENDED
 #options 	MAC_DDB
-#options 	MAC_DO
+options 	MAC_DO
 #options 	MAC_IFOFF
 #options 	MAC_IPACL
 #options 	MAC_LOMAC
@@ -2466,11 +2466,11 @@ device		hkbd		# HID keyboard
 device		hms		# HID mouse
 #device		hmt		# HID multitouch (MS-compatible)
 #device		hpen		# Generic pen driver
-#device		hrfkill		# RFKILL driver
+device		hrfkill		# RFKILL driver
 device		hsctrl		# System controls
 #device		ps4dshock	# Sony PS4 DualShock 4 gamepad driver
 #device		ps5dsense	# Sony PS5 DualSense gamepad driver
-#device		u2f		# FIDO/U2F authenticator
+device		u2f		# FIDO/U2F authenticator
 #options 	U2F_DROP_UHID_ALIAS	# Do not install /dev/uhid alias for
 				# /dev/u2f/ and rename driver from uhid to u2f
 #device		xb360gp		# XBox 360 gamepad driver
