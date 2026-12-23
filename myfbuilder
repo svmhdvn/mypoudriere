@@ -7,7 +7,7 @@ SRC_MAKE() {
     make -C "${freebsd_src}" -j"${nproc}" -ss -de \
       __MAKE_CONF="${target_confdir}/${target_hostname}-common-make.conf" \
       SRCCONF="${target_confdir}/${target_hostname}-src.conf" \
-      SRC_ENV_CONF="${target_confdir}/${target_hostname}-src-env.conf" \
+      SRC_ENV_CONF=/dev/null \
       KERNCONF="${target_kernconf}" \
       KERNCONFDIR="${target_confdir}" \
       REPODIR="${repodir_prefix}" \
