@@ -3,7 +3,7 @@
 set -euo pipefail
 
 SRC_MAKE() {
-  time env MAKEOBJDIRPREFIX="${cache}/obj/${target_hostname}-host" \
+  env MAKEOBJDIRPREFIX="${cache}/obj/${target_hostname}-host" \
     make -C "${freebsd_src}" -j"${nproc}" -ss -de \
       __MAKE_CONF="${target_confdir}/${target_hostname}-common-make.conf" \
       SRCCONF="${target_confdir}/${target_hostname}-host-src.conf" \
@@ -89,7 +89,7 @@ case "${cmd}" in
     build_host_pkgbase
     ;;
   srcconfshow)
-    SRC_MAKE showconfig
+    SRC_MAKE showconfig | sed -e 's/yes/[01;92myes[00m/g' -e 's/no/[01;31mno[00m/g' | less -Ri
     ;;
   srcconfdiff) confdiff "$2" "$3" tools/build/options ;;
   kernconfdiff) confdiff "$2" "$3" "sys/${target}/conf" ;;
